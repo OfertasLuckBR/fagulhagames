@@ -1,0 +1,185 @@
+"use strict";
+/* =========================================================
+   CONFIGURAÇÕES, PAUSA E AJUDA
+   ========================================================= */
+const VERSION = "0.16.2";
+const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto" };
+const SET = Object.assign({}, SET_DEF, store.get("eldoria_settings", {}));
+// migra o "mudo" da versão antiga
+if(store.get("eldoria_muted", false)){ SET.sfx = 0; store.del("eldoria_muted"); }
+if(store.get("eldoria_music_muted", false)){ SET.music = 0; store.del("eldoria_music_muted"); }
+const UI_SCALE = { P: .82, M: 1, G: 1.2 };
+/* Interface: celular (toque) ou computador (teclado + mouse). "auto" detecta pelo aparelho. */
+let PC = false, isTouch = true;
+function detectUI(){
+  let auto = false;
+  try{ auto = matchMedia("(hover: hover) and (pointer: fine)").matches; }catch(e){}
+  PC = SET.ui === "pc" || (SET.ui !== "mobile" && auto);
+  isTouch = !PC;
+  document.body.classList.toggle("pc", PC);
+}
+
+function applySettings(){
+  detectUI();
+  muted = SET.sfx === 0; musicMuted = SET.music === 0;
+  if(actx){
+    sfxBus.gain.setTargetAtTime(SET.sfx / 100, actx.currentTime, .05);
+    musBus.gain.setTargetAtTime(.5 * SET.music / 100, actx.currentTime, .1);
+  }
+  document.body.style.setProperty("--ui", UI_SCALE[SET.btn]);
+  document.body.classList.toggle("canhoto", SET.hand === "canhoto");
+  if(typeof resize === "function") resize();
+}
+function saveSettings(){ store.set("eldoria_settings", SET); applySettings(); }
+
+let panelKind = null, settingsFrom = null;
+function openPanel(kind, html){ $("toast").classList.add("bot"); panelKind = kind; $("panel").innerHTML = html; $("panel").classList.remove("hidden"); }
+
+/* ---------- Pausa ---------- */
+function openPause(){
+  if(G.mode !== "play" && !(G.mode === "panel" && panelKind !== "pause")) return;
+  G.mode = "panel"; SFX.click();
+  const P = G.P, C = CLASSES[P.cls];
+  openPanel("pause", `<div class="pbox" style="max-width:420px;text-align:center">
+    <div class="phead"><span>⏸️ Pausado</span><button class="xbtn" data-act="close">✕</button></div>
+    <div class="muted" style="margin-bottom:6px">${P.name} · ${C.nome} nível ${P.lvl} · ${G.area ? G.area.name : ""}</div>
+    <div class="menu" style="animation:none">
+      <button class="btn" data-act="close">▶ Continuar</button>
+      <button class="btn alt" data-act="savenow">💾 Salvar agora<small style="display:block;font-size:11px;font-weight:normal;color:#a99cc4">${G.lastSave ? "Último save: " + new Date(G.lastSave).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Espaço " + (G.slot + 1)}</small></button>
+      <button class="btn alt" data-act="cloudp">☁️ Conta na nuvem</button>
+      <button class="btn alt" data-act="settings">⚙️ Configurações</button>
+      <button class="btn alt" data-act="help">❓ Como jogar</button>
+      <button class="btn alt" data-act="quit">🏠 Salvar e voltar ao menu</button>
+    </div></div>`);
+}
+
+/* ---------- Configurações ---------- */
+function openSettings(from){
+  settingsFrom = from;
+  if(from === "title") G.mode = "settings";
+  renderSettings();
+}
+function renderSettings(confirmWipe){
+  const tg = (key, on, off) => `<div class="seg"><button data-act="set" data-k="${key}" data-v="1" class="${SET[key] ? "on" : ""}">${on}</button><button data-act="set" data-k="${key}" data-v="0" class="${!SET[key] ? "on" : ""}">${off}</button></div>`;
+  const ch = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="set" data-k="${key}" data-v="${v}" class="${SET[key] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  const sl = (key) => `<input type="range" min="0" max="100" step="5" value="${SET[key]}" data-range="${key}"><b class="rv" id="rv-${key}">${SET[key]}%</b>`;
+  openPanel("settings", `<div class="pbox" style="max-width:560px">
+    <div class="phead"><span>⚙️ Configurações</span><button class="xbtn" data-act="sclose">✕</button></div>
+    <div class="setrow"><label>🎵 Música</label><div class="rng">${sl("music")}</div></div>
+    <div class="setrow"><label>🔊 Efeitos sonoros</label><div class="rng">${sl("sfx")}</div></div>
+    <div class="setrow"><label>📳 Vibração</label>${tg("vib", "Ligada", "Desligada")}</div>
+    <div class="setrow"><label>🔢 Números de dano</label>${tg("dmg", "Mostrar", "Esconder")}</div>
+    <div class="setrow"><label>🖥️ Interface<small>Automático detecta se é celular ou computador</small></label>${ch("ui", [["auto", "Automático"], ["mobile", "Celular"], ["pc", "Computador"]])}</div>
+    <div class="setrow"><label>🔘 Tamanho dos botões</label>${ch("btn", [["P", "Pequeno"], ["M", "Médio"], ["G", "Grande"]])}</div>
+    <div class="setrow"><label>✋ Mão dos botões</label>${ch("hand", [["destro", "Direita"], ["canhoto", "Esquerda"]])}</div>
+    <div class="setrow"><label>🔋 Modo econômico<small>30 fps e menos efeitos, para celulares mais simples</small></label>${tg("eco", "Ligado", "Desligado")}</div>
+    <div class="setrow"><label>🌐 Idioma</label><div class="seg"><button class="on">Português</button><button disabled>English (em breve)</button></div></div>
+    <div class="setrow" style="border:0;justify-content:center;flex-wrap:wrap;gap:6px">
+      <button class="btn alt" data-act="help">❓ Como jogar</button>
+      ${settingsFrom === "pause" && G.P ? `<button class="btn alt" data-act="retut">🎓 Refazer tutorial</button>` : ""}
+      ${confirmWipe ? `<button class="btn danger" data-act="wipe2">⚠️ Confirmar: apagar os 3 espaços</button><button class="btn alt" data-act="settings">Cancelar</button>` : `<button class="btn alt" data-act="wipe">🗑️ Apagar todos os saves</button>`}
+    </div>
+    <div class="muted" style="text-align:center;font-size:11px;margin-top:6px">CinderFell v${VERSION}</div>
+  </div>`);
+}
+function closeSettings(){
+  if(settingsFrom === "pause"){ openPause(); return; }
+  $("panel").classList.add("hidden"); $("panel").innerHTML = ""; panelKind = null;
+  if(settingsFrom === "title"){ G.mode = "title"; return; }
+  G.mode = "play";
+}
+
+/* ---------- Ajuda ---------- */
+function openHelp(){
+  const back = panelKind === "settings" ? "settings" : panelKind === "pause" ? "pause" : "sclose";
+  const prevKind = panelKind;
+  openPanel("help", `<div class="pbox" style="max-width:600px">
+    <div class="phead"><span>❓ Como jogar</span><button class="xbtn" data-act="${back}">✕</button></div>
+    <div class="help">
+      ${PC ? `<h4>🖥️ No computador</h4>
+      <p><b>WASD</b> ou setas: andar · <b>Mouse</b>: mirar · <b>Clique esquerdo</b> ou <b>Espaço</b>: atacar (segure para atacar sem parar)</p>
+      <p><b>1 2 3 4</b>: habilidades · <b>Q</b>: poção de vida · <b>E</b>: poção de mana · <b>F</b> ou clique direito: falar / abrir · <b>I</b> ou <b>Tab</b>: mochila · <b>M</b>: mapa · <b>V</b>: Loja VIP · <b>C</b>: conquistas e presente diário · <b>J</b>: diário de missões · <b>Esc</b>: pausa</p>
+      <p class="muted">Os ataques e as habilidades vão na direção do cursor. Habilidades de área caem onde o mouse está.</p>` : ""}
+      <h4>📱 No celular</h4>
+      <p>Arraste o polegar no lado ${SET.hand === "canhoto" ? "direito" : "esquerdo"} da tela para andar. Toque <b>⚔️</b> para atacar (segure para atacar sem parar). Perto de alguém ou de um baú, o mesmo botão vira <b>💬</b> ou <b>🧰</b>.</p>
+      <p>Os 4 botões em volta do ataque são suas <b>habilidades</b> (gastam mana e têm tempo de recarga). Escolha quais ficam em cada botão na mochila, aba <b>✨ Habilidades</b>. Elas sobem de nível quanto mais você usa. <b>❤️</b> e <b>💧</b> bebem poções. <b>🎒</b> abre a mochila e <b>⚙️</b> pausa o jogo.</p>
+
+      <h4>💡 Dicas</h4>
+      <p>${PC ? "O ataque vai na direção do mouse." : "O ataque mira sozinho no inimigo mais perto."} Ataques fortes de chefes sempre mostram um aviso vermelho antes: saia da área! Venda materiais para o Bento e compre equipamentos melhores. A Curandeira Lia cura e salva o jogo.</p>
+      <h4>🌙 Dia e noite</h4>
+      <p>Um dia em Eldoria dura 24 minutos. As pessoas da vila trabalham em turnos: a loja do Bento abre das 8h às 16h, e o aprendiz Pip cuida dela até a meia-noite. A taverna do Brom fica aberta 24 horas e aluga quarto para dormir até de manhã. Se alguém estiver dormindo, bata na porta. À noite aparecem monstros diferentes.</p>
+      <p>🗺️ Toque no minimapa para ver o mapa. 🔷 Passe perto das Pedras Rúnicas para ativá-las e viaje entre elas.</p>
+      <h4>📜 Missões e reputação</h4>
+      <p>Pessoas com <b style="color:#ffe066">!</b> têm missões e <b style="color:#7cff9a">?</b> querem a entrega. Toque na caixa de objetivo (no alto, à esquerda) para abrir o diário. Todo dia aparece uma missão nova no 📌 Quadro de Avisos da praça; às vezes uma ⭐ especial, difícil e com recompensa épica. Ajudar a vila sobe a sua reputação e dá desconto nas lojas. Algumas escolhas mudam o que acontece.</p>
+      <h4>⚒️ Ferreiro e encantamentos</h4>
+      <p>O ferreiro Gorim (perto da casa do Doran, das 8h às 16h) melhora equipamentos de +1 a +5. O 🗿 Monumento dos Antigos, nos Campos do Leste, encanta a arma da sua classe com Fogo, Gelo ou Raio: além do nível, ele pede Orbes de Essência (caem de monstros, mais das elites) e Orbes do Chefe (caem de chefes e campeões).</p>
+      <p>🕳️ A Toca dos Goblins fica no norte da Floresta Sombria: uma masmorra com alavancas, emboscada, braseiros e o chefe Skarn.</p>
+      <h4>🗼 Torre dos Desafios</h4>
+      <p>A partir do nível ${TOWER_LV}, um portal de fogo se acende na vila, perto da casa da Lia. Na torre, cada andar tem monstros mais fortes; a cada 5 andares aparece um Campeão e um baú. Ao vencer um andar, suba a escada ⬆️ (recupera um pouco de vida) ou saia pelo portal 🌀. Toda semana a torre tem um modificador diferente. Cair lá dentro não faz perder ouro, e você pode recomeçar de 5 em 5 andares até o seu recorde.</p>
+      <h4>🏆 Conquistas e presente diário</h4>
+      <p>O botão 🏆 ${PC ? "(tecla <b>C</b>) " : ""}mostra as conquistas: objetivos de combate, evolução, mundo e torre, cada um com prêmio. Lá também fica o 🎁 presente diário: entre um dia por vez e receba um presente; o do 7º dia é o maior.</p>
+      <h4>👑 Loja VIP</h4>
+      <p>Brasas 🔥 são a moeda VIP: compre pacotes ou ganhe jogando (presente diário, missões diárias, chefes e bestiário). Com elas você troca por ouro, compra visuais (não mudam a força), Penas da Fênix, Kit de Aventura, mais espaço na mochila e o Passe VIP (+20% de XP e ouro, Brasas todo dia).</p>
+      <h4>⚔️ Evoluir e monstros</h4>
+      <p>Todo monstro dá XP: dá para evoluir só caçando, e as missões dão um bônus extra. Os monstros voltam a aparecer depois de um tempo. Cada região tem uma faixa de nível (o número sobre o monstro): <span style="color:#ff5a5a">vermelho</span> é perigoso, <span style="color:#8a8a9a">cinza</span> é fraco demais e dá pouca XP.</p>
+      <p>⭐ <b>Elites</b> (nome dourado) são mais fortes e têm poderes, mas sempre largam um equipamento. Círculos vermelhos no chão mostram onde algo vai explodir. A Poção de Vida também cura veneno e queimadura. O 📖 <b>Bestiário</b> fica na mochila.</p>
+    </div></div>`);
+  panelKind = "help:" + prevKind;
+}
+
+/* ---------- Cliques nos painéis de sistema ---------- */
+$("panel").addEventListener("click", ev => {
+  const el = ev.target.closest("[data-act]"); if(!el) return;
+  const act = el.dataset.act;
+  switch(act){
+    case "settings": SFX.click(); openSettings(panelKind === "pause" ? "pause" : (settingsFrom || "pause")); return;
+    case "help": SFX.click(); openHelp(); return;
+    case "pause": openPause(); return;
+    case "savenow": if(save(true)){ SFX.item(); toast("💾 Jogo salvo no Espaço " + (G.slot + 1) + "!"); } panelKind = "x"; openPause(); return;
+    case "sclose": SFX.click(); closeSettings(); return;
+    case "quit": save(); $("panel").classList.add("hidden"); $("panel").innerHTML = ""; panelKind = null; G.boss = null; titleScreen(); return;
+    case "set": {
+      const k = el.dataset.k, v = el.dataset.v;
+      SET[k] = (k === "btn" || k === "hand" || k === "ui") ? v : v === "1";
+      saveSettings(); SFX.click(); if(k === "vib" && SET.vib) vibrate(60); renderSettings(); return;
+    }
+    case "wipe": SFX.deny(); renderSettings(true); return;
+    case "rgo": travelRune(el.dataset.id); return;
+    case "cloudp": closePanel(); openCloud(); return;
+    case "cclose": case "cretry": case "clogin": case "csignup": case "creset": case "cup": case "cdown": case "cuse": case "cout": case "cdel": cloudAction(act, el); return;
+    case "vok": case "vcancel": case "vtab": case "vbuy": case "vpass": case "vclaim": case "vgold": case "vown": case "vwear": case "vconv": case "vrestore": vipAction(act, el); return;
+    case "qtrack": G.story.track = el.dataset.id || null; SFX.click(); renderJournal(); return;
+    case "dturn": turnInDaily(); return;
+    case "twgo": towerGo(+el.dataset.f); return;
+    case "atab": case "acat": case "aclaim": case "acal": achAction(act, el); return;
+    case "fsel": forgeSel = +el.dataset.i; SFX.click(); renderForge(); return;
+    case "fup": doUpgrade(); return;
+    case "mawake": case "mel": case "mench": case "mswap": monAction(act, el.dataset.el); return;
+    case "retut": SFX.click(); redoTutorial(); return;
+    case "wipe2": for(let i = 0; i < SLOTS; i++) deleteSlot(i); G.P = null; G.area = null; toast("Progresso apagado."); $("panel").classList.add("hidden"); $("panel").innerHTML = ""; panelKind = null; titleScreen(); return;
+  }
+});
+$("panel").addEventListener("input", ev => {
+  const k = ev.target.dataset && ev.target.dataset.range; if(!k) return;
+  SET[k] = +ev.target.value; $("rv-" + k).textContent = SET[k] + "%"; saveSettings();
+});
+$("panel").addEventListener("change", ev => { if(ev.target.dataset && ev.target.dataset.range === "sfx") SFX.coin(); });
+
+/* ---------- Botão Voltar do Android (Capacitor) ---------- */
+function onBack(){
+  if(G.mode === "panel" || G.mode === "settings"){
+    if(panelKind === "pause") closePanel();
+    else if(panelKind === "settings") closeSettings();
+    else if(panelKind && panelKind.startsWith("help:")){ const prev = panelKind.slice(5); if(prev === "settings") renderSettings(); else if(prev === "pause") openPause(); else closeSettings(); }
+    else closePanel();
+    return;
+  }
+  if(G.mode === "dialog"){ advanceDialog(); return; }
+  if(G.mode === "play"){ openPause(); return; }
+  if(G.mode === "title"){ try{ window.Capacitor.Plugins.App.exitApp(); }catch(e){} }
+}
+try{ const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if(App) App.addListener("backButton", onBack); }catch(e){}
+/* Tela cheia no Android: esconde a barra de status e a de navegação (e de novo ao voltar ao app) */
+function hideSystemBars(){ try{ const SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars; if(SB) SB.hide(); }catch(e){} }
+hideSystemBars();
+try{ const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if(App) App.addListener("resume", hideSystemBars); }catch(e){}

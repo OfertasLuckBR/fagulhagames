@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a14">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CinderFell">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CinderFell</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate"><div class="rot-ic">📱</div><b>Gire o celular</b><span>CinderFell é jogado com a tela deitada.</span></div>
+
+<div id="hud" class="hidden">
+  <div id="stats">
+    <div id="hName"></div>
+    <div class="bar hp"><i id="hpFill"></i><span id="hpTxt"></span></div>
+    <div class="bar mp"><i id="mpFill"></i><span id="mpTxt"></span></div>
+    <div class="bar xp"><i id="xpFill"></i></div>
+    <div id="gold"></div>
+  </div>
+  <div id="objective"></div>
+  <div id="pstat"></div>
+  <div id="petcard" class="hidden"><img id="petImg" alt=""><div class="pc-r"><b id="petName"></b><div class="bar hp"><i id="petHp"></i></div><small id="petInfo"></small></div><button id="petRev" class="hidden" title="Usar Petisco Mágico">🍖</button></div>
+  <div id="bossbar" class="hidden"><div id="bossName">Grukk</div><div class="bar"><i id="bossFill"></i></div></div>
+  <div id="minimap" title="Mapa (M)"><canvas width="220" height="160"></canvas><div id="clock"></div></div>
+  <div id="topBtns"><button class="rb vipbtn" id="btnVip" data-k="V" title="Loja VIP (V)">👑</button><button class="rb" id="btnAch" data-k="C" title="Conquistas e presente diário (C)">🏆</button><button class="rb" id="btnBag" data-k="I" title="Mochila (I)">🎒</button><button class="rb" id="btnPause" data-k="Esc" title="Pausa (Esc)">⚙️</button></div>
+  <div id="actions">
+    <button id="btnAtk">⚔️</button>
+    <button class="sk" id="sk0"><span class="si"></span><small></small><i class="cdo"></i></button>
+    <button class="sk" id="sk1"><span class="si"></span><small></small><i class="cdo"></i></button>
+    <button class="sk" id="sk2"><span class="si"></span><small></small><i class="cdo"></i></button>
+    <button class="sk" id="sk3"><span class="si"></span><small></small><i class="cdo"></i></button>
+    <button id="btnHp">❤️<small id="hpCount">0</small></button>
+    <button id="btnMp">💧<small id="mpCount">0</small></button>
+  </div>
+  <div id="hotbar">
+    <button class="hb" id="hb0"><span class="si"></span><b class="key">1</b><small></small><i class="cdo"></i></button>
+    <button class="hb" id="hb1"><span class="si"></span><b class="key">2</b><small></small><i class="cdo"></i></button>
+    <button class="hb" id="hb2"><span class="si"></span><b class="key">3</b><small></small><i class="cdo"></i></button>
+    <button class="hb" id="hb3"><span class="si"></span><b class="key">4</b><small></small><i class="cdo"></i></button>
+    <span class="hbsep"></span>
+    <button class="hb pot" id="hbQ" title="Poção de vida (Q)"><span class="si">❤️</span><b class="key">Q</b><small id="hbQn">0</small></button>
+    <button class="hb pot" id="hbE" title="Poção de mana (E)"><span class="si">💧</span><b class="key">E</b><small id="hbEn">0</small></button>
+  </div>
+  <div id="areaName"></div>
+</div>
+<div id="joy" class="hidden"><div id="joyKnob"></div></div>
+<div id="tut" class="hidden"></div>
+<div id="dialog" class="hidden"><div id="dName"></div><div id="dText"></div><div id="dChoices" class="hidden"></div><div id="dNext">▼</div></div>
+<div id="panel" class="hidden"></div>
+<div id="screen"></div>
+<div id="toast"></div>
+<div id="fade"></div>
+
+<!-- Os scripts precisam carregar nesta ordem -->
+<script src="js/00-util.js"></script>
+<script src="js/01-audio.js"></script>
+<script src="js/02-sprites.js"></script>
+<script src="js/03-data.js"></script>
+<script src="js/03b-items.js"></script>
+<script src="js/04-maps.js"></script>
+<script src="js/05-state.js"></script>
+<script src="js/06-world.js"></script>
+<script src="js/07-combat.js"></script>
+<script src="js/07b-skills.js"></script>
+<script src="js/07c-pets.js"></script>
+<script src="js/07d-monsters.js"></script>
+<script src="js/08-boss.js"></script>
+<script src="js/09-story.js"></script>
+<script src="js/09b-quests.js"></script>
+<script src="js/09c-forge.js"></script>
+<script src="js/09d-dungeon.js"></script>
+<script src="js/09e-chapter.js"></script>
+<script src="js/09f-tower.js"></script>
+<script src="js/10-update.js"></script>
+<script src="js/11-render.js"></script>
+<script src="js/12-weather.js"></script>
+<script src="js/12b-life.js"></script>
+<script src="js/13-hud.js"></script>
+<script src="js/14-panels.js"></script>
+<script src="js/14b-vip.js"></script>
+<script src="js/14c-rewards.js"></script>
+<script src="js/15-scenes.js"></script>
+<script src="js/16-screens.js"></script>
+<script src="js/17-settings.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/17c-cloud.js"></script>
+<script src="js/17b-tutorial.js"></script>
+<script src="js/18-input.js"></script>
+<script src="js/19-main.js"></script>
+</body>
+</html>
