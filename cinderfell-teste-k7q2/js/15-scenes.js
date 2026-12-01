@@ -181,6 +181,30 @@ const SCENES = {
     for(const p of S.parts){ p.life -= dt; p.x += (p.tx - p.x) * dt * 1.6; p.y += (p.ty - p.y) * dt * 1.6; ctx.fillStyle = `rgba(210,160,255,${p.life / p.max})`; ctx.fillRect(p.x, p.y, 2, 2); }
     S.parts = S.parts.filter(p => p.life > 0);
   },
+  aldor(S, t, dt){
+    sSky(["#0a0618", "#24123e", "#4a2a6a"]); sStars(.9, t);
+    sMoon(W * .82, H * .2, Math.min(W, H) * .05, "#e8dcff");
+    // torres de cristal da cidade antiga
+    const base = H * .78, tw = Math.max(8, W / 60);
+    [[.12, .42], [.2, .3], [.28, .5], [.38, .36], [.5, .62], [.62, .4], [.7, .52], [.8, .33], [.9, .45]].forEach(([fx, fh], i) => {
+      const x = W * fx, h = H * fh * .8, w = tw * (1 + (i % 3) * .3);
+      ctx.fillStyle = "#1a0f2e"; ctx.fillRect(x - w / 2, base - h, w, h);
+      ctx.beginPath(); ctx.moveTo(x - w / 2 - 2, base - h); ctx.lineTo(x, base - h - w * 2.2); ctx.lineTo(x + w / 2 + 2, base - h); ctx.fill();
+      const g = .45 + Math.sin(t * 2 + i) * .3; ctx.fillStyle = `rgba(150,220,255,${g})`;
+      for(let k = 1; k < 5; k++) ctx.fillRect(x - 1.5, base - h + k * h / 5, 3, 4);
+      sGlow(x, base - h - w * 2.2, w * 2.4, "140,200,255", .25 + Math.sin(t * 1.7 + i) * .1);
+    });
+    sRidge(H * .86, 18, 3, t * 4, "#120a22");
+    // selo e as três chaves
+    const cx = W / 2, cy = H * .38, R = Math.min(W, H) * .17;
+    ctx.strokeStyle = `rgba(190,140,255,${.55 + Math.sin(t * 2) * .2})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, R * .7, 0, 7); ctx.stroke();
+    for(let i = 0; i < 12; i++){ const a = i / 12 * 6.283 + t * .3, r0 = R * .74, r1 = R * (i % 3 ? .86 : .96); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(cx, cy, R * .3, 0, 7); ctx.stroke();
+    const ks = Math.max(18, R * .45);
+    for(let i = 0; i < 3; i++){ const a = i / 3 * 6.283 - t * .6, kx = cx + Math.cos(a) * R, ky = cy + Math.sin(a) * R; sGlow(kx, ky, ks * 1.4, "125,249,255", .35); ctx.drawImage(iconCanvas("chave_runa"), kx - ks / 2, ky - ks / 2, ks, ks); }
+    sEmbers(S, dt, "190,150,255", 14);
+  },
   doran(S, t, dt){
     sSky(["#1a0f08", "#2e1a0e", "#3a2412"]);
     ctx.fillStyle = "rgba(0,0,0,.25)"; for(let x = 0; x < W; x += 34) ctx.fillRect(x, 0, 2, H * .72);

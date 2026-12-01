@@ -194,6 +194,8 @@ function makeAreas(){
         { id: "vil1", name: "Aldeã Marta", spr: "vil1", sch: [[7, 12, 14.4, 9.6], [12, 18, 13.5, 11.5, "wander"], [18, 21, 21.8, 19.3], [21, 7, 14.5, 5.4, "home"]], knock: "none" },
         { id: "vil2", name: "Fazendeiro Juca", spr: "vil2", sch: [[6, 18, 25.5, 18.6, "wander"], [18, 22, 23.4, 19.3], [22, 6, 14.5, 5.4, "home"]], knock: "none" },
         { id: "gorim", name: "Gorim, o Ferreiro", spr: "gorim", sch: [[8, 16, 5.6, 9.4], [16, 21, 22.6, 19.9], [21, 8, 5.6, 9.4, "away"]] },
+        { id: "teo", name: "Teo", spr: "teo", sc: .8, sch: [[7, 19, 26.5, 18.4, "wander"], [19, 7, 14.5, 5.4, "home"]], req: () => !!G.story.teo, knock: "none" },
+        { id: "tavo", name: "Tavo, o Soldado", spr: "tavo", sch: [[0, 24, 24.4, 17.6]], req: () => qState("nina3") === "done" },
         { id: "brom", name: "Brom, o Taverneiro", spr: "brom", sch: [[10, 2, 22.5, 17.5], [2, 10, 22.5, 17.5, "away"]] },
         { id: "nina", name: "Nina da Taverna", spr: "nina", sch: [[2, 10, 22.5, 17.5], [10, 2, 22.5, 17.5, "away"]] }
       ],
@@ -230,11 +232,13 @@ function makeAreas(){
       exits: [
         { x: 0, y: 14, w: 1, h: 2, to: "vila", sx: 28.4, sy: 11 },
         { x: 39, y: 14, w: 1, h: 2, to: "floresta", sx: 1.6, sy: 17, cond: () => G.story.stage >= 3, npc: "portao", back: -1 },
-        { x: 19, y: 0, w: 2, h: 1, to: "ruinas", sx: 20.5, sy: 27.4, cond: () => G.story.stage >= 4, msg: "Um portão de pedra antigo, com um símbolo em forma de medalhão no meio. Está selado.", backY: 1 }
+        { x: 19, y: 0, w: 2, h: 1, to: "ruinas", sx: 20.5, sy: 27.4, cond: () => aldorOpen(), msg: "Um portão de pedra antigo com três fechaduras rúnicas e um símbolo em forma de medalhão no meio. Está selado.", backY: 1 },
+        { x: 36, y: 27, w: 2, h: 1, to: "mina", sx: 5.9, sy: 27, cond: () => !!G.story.minaOpen, msg: "Uma mina abandonada. A entrada está coberta de tábuas pregadas e há um aviso: PERIGO — DESABAMENTO.", backY: -1 }
       ],
       npcs: [
         { id: "tomas", name: "Guarda Tomás", spr: "guard", sch: [[6, 18, 37.5, 12.5], [18, 6, 37.5, 12.5, "away"]], post: "portao" },
-        { id: "rui", name: "Guarda Rui (turno da noite)", spr: "guard2", sch: [[18, 6, 37.5, 12.5], [6, 18, 37.5, 12.5, "away"]], post: "portao" }
+        { id: "rui", name: "Guarda Rui (turno da noite)", spr: "guard2", sch: [[18, 6, 37.5, 12.5], [6, 18, 37.5, 12.5, "away"]], post: "portao" },
+        { id: "aldric", name: "Aldric, o Eremita", spr: "aldric", sch: [[0, 24, 30.5, 24.6]], knock: "none" }
       ],
       runes: [{ id: "r_campos", x: 5.5, y: 12.4, name: "Entrada dos Campos" }],
       special: [["morcego", 3, [8, 2, 28, 26], "night"]],
@@ -293,7 +297,7 @@ function makeAreas(){
     scatter(m, R, "o", 10, (x, y) => m[y][x] === "." && !near(m, x, y, 1, c => c === "q"));
     rect(m, 20, 28, 2, 2, "q"); rect(m, 18, 2, 6, 3, "q");
     AREAS.ruinas = {
-      id: "ruinas", name: "Ruínas de Aldor", w, h, map: m, seed: 77, dark: false, music: "ruinas", lv: [6, 9],
+      id: "ruinas", name: "Ruínas de Aldor", w, h, map: m, seed: 77, dark: false, music: "ruinas", lv: [9, 12],
       exits: [{ x: 20, y: 29, w: 2, h: 1, to: "campos", sx: 19.9, sy: 2.2 }],
       npcs: [], chests: [{ id: "ru1", x: 6, y: 6, gold: 90, item: "pocao_g", q: 2 }, { id: "ru2", x: 35, y: 6, gold: 90, item: "orbe", q: 2 }],
       enemies: [["golem_pedra", 4, [6, 12, 30, 12]], ["fogo_fatuo", 4, [5, 8, 32, 16]], ["golem_pedra", 1, [16, 20, 10, 6]]],
@@ -323,6 +327,26 @@ function makeAreas(){
       enemies: [["goblin", 2, [3, 22, 6, 4]], ["goblin_arq", 2, [15, 21, 8, 7]], ["morcego", 2, [15, 21, 8, 7]], ["morcego", 3, [30, 6, 8, 7]], ["goblin_bomb", 1, [30, 6, 8, 7]]]
     };
   }
+  // ---------- MINA ABANDONADA (masmorra do Ato III) ----------
+  {
+    const w = 44, h = 30, m = grid(w, h, "#");
+    rect(m, 2, 22, 9, 6, ":"); rect(m, 5, 28, 2, 2, ":");             // A: entrada
+    rect(m, 11, 24, 3, 2, ":");                                        // corredor
+    rect(m, 14, 19, 13, 9, ":");                                       // B: salão dos lampiões
+    rect(m, 19, 14, 2, 5, ":");                                        // corredor norte
+    rect(m, 13, 5, 15, 9, ":");                                        // C: galeria (emboscada)
+    rect(m, 9, 8, 4, 2, ":"); rect(m, 2, 4, 7, 9, ":");                // D: sala do desabamento
+    rect(m, 28, 8, 3, 2, ":");                                         // corredor leste
+    rect(m, 31, 3, 11, 24, ":");                                       // E: caverna de cristal
+    for(const [x, y] of [[34, 10], [38, 10], [34, 19], [38, 19], [17, 9], [23, 9], [5, 24]]) m[y][x] = "#";
+    for(const [x, y] of [[3, 21], [9, 21], [15, 18], [25, 18], [14, 4], [26, 4], [32, 2], [40, 2], [30, 14], [42, 14], [30, 22], [42, 22], [2, 3], [8, 3]]) if(m[y][x] === "#") m[y][x] = "j";
+    AREAS.mina = {
+      id: "mina", name: "Mina Abandonada", w, h, map: m, seed: 64, dark: true, indoor: true, music: "masmorra", lv: [9, 11], noRespawn: true,
+      exits: [{ x: 5, y: 29, w: 2, h: 1, to: "campos", sx: 36.9, sy: 25.6 }],
+      npcs: [], chests: [{ id: "m1", x: 2, y: 27, gold: 80, item: "pocao_g", q: 2 }, { id: "m2", x: 8, y: 4, gold: 90, item: "orbe", q: 2 }],
+      enemies: [["morcego", 3, [2, 22, 8, 5]], ["esqueleto", 2, [3, 22, 7, 4]], ["golem_cristal", 2, [15, 20, 11, 7]], ["fogo_fatuo", 2, [15, 20, 11, 7]], ["esqueleto", 2, [3, 5, 5, 7]], ["golem_cristal", 1, [3, 5, 5, 7]]]
+    };
+  }
   // ---------- TORRE DOS DESAFIOS (andares sem fim) ----------
   {
     const w = 26, h = 19, m = grid(w, h, "#");
@@ -338,11 +362,12 @@ function makeAreas(){
   }
   // o chão das Pedras Rúnicas e dos lugares onde os NPCs ficam precisa estar livre
   for(const k in AREAS) for(const n of AREAS[k].npcs) for(const s of n.sch || []){ const row = AREAS[k].map[Math.floor(s[3])], i = Math.floor(s[2]); if(row && SOLID.has(row[i]) && !"RWD".includes(row[i])) row[i] = AREAS[k].dark ? "g" : "."; }
-  for(const k in AREAS) for(const c of AREAS[k].chests || []){ const row = AREAS[k].map[c.y]; if(row && SOLID.has(row[c.x])) row[c.x] = AREAS[k].dark ? (k === "toca" ? ":" : "g") : "."; }
+  for(const k in AREAS) for(const c of AREAS[k].chests || []){ const row = AREAS[k].map[c.y]; if(row && SOLID.has(row[c.x])) row[c.x] = AREAS[k].dark ? (k === "toca" || k === "mina" ? ":" : "g") : "."; }
   for(const k in AREAS) for(const [hx, hy] of AREAS[k].herbs || []){ const row = AREAS[k].map[Math.floor(hy)], i = Math.floor(hx); if(row && SOLID.has(row[i])) row[i] = "."; }
   for(const k in AREAS) for(const r of AREAS[k].runes || []){ const tx = Math.floor(r.x), ty = Math.floor(r.y), fl = AREAS[k].dark ? "g" : "."; for(let j = ty - 1; j <= ty + 1; j++) for(let i = tx - 1; i <= tx + 1; i++){ const row = AREAS[k].map[j]; if(row && SOLID.has(row[i]) && !"RWD".includes(row[i])) row[i] = fl; } }
   for(let j = 6; j <= 9; j++) for(let i = 2; i <= 5; i++) if(AREAS.vila.map[j][i] !== "=") AREAS.vila.map[j][i] = ".";
   for(let j = 19; j <= 23; j++) for(let i = 32; i <= 37; i++) if(AREAS.campos.map[j] && SOLID.has(AREAS.campos.map[j][i])) AREAS.campos.map[j][i] = ".";
+  for(const k in MAIN_SPOTS) for(const [sx, sy] of MAIN_SPOTS[k]){ const A = AREAS[k]; if(!A) continue; const fl = k === "mina" ? ":" : A.dark ? "g" : "."; for(let j = Math.floor(sy) - 1; j <= Math.floor(sy); j++){ const row = A.map[j], i = Math.floor(sx); if(row && SOLID.has(row[i]) && !"RWD".includes(row[i]) && j > 0 && j < A.h - 1) row[i] = fl; } }
   for(const k in AREAS) AREAS[k].bg = buildBg(AREAS[k]);
   return AREAS;
 }

@@ -92,14 +92,86 @@ const QUESTS = {
     done: [["Hahaha! Hoje à noite tem ensopado especial! Obrigado, amigo."], ["E daqui pra frente, o quarto da taverna é por conta da casa!"]],
     reward: { xp: 60, gold: 70, items: [["pocao_g", 2]], rep: 20, flag: "freeRoom" }
   },
+  pip1: {
+    n: "Um Estilingue para o Pip", giver: ["pip"], req: () => G.story.stage >= 1,
+    d: "O Pip quer virar aventureiro e precisa de um estilingue. Ele sabe montar um com gosma e presas.",
+    obj: [{ k: "have", id: "gosma", n: 5, take: true, txt: "Gosma de Slime" }, { k: "have", id: "presa", n: 2, take: true, txt: "Presa de Javali" }],
+    offer: [["{nome}! Posso te contar um segredo? Eu não quero ser vendedor a vida toda. Quero ser AVENTUREIRO!"], ["Todo aventureiro começa com uma arma. Com 5 gosmas de slime e 2 presas de javali eu monto um estilingue! Me ajuda?"]],
+    accept: "Vou buscar os materiais.", remind: null,
+    done: [["Gosma pra liga, presa pro cabo... PRONTO! O estilingue mais bonito de Pedraverde!"], ["*plic!* ...Acertei a placa da loja. Não conta pro Bento, tá? Toma, pelo trabalho."]],
+    reward: { xp: 50, gold: 40, rep: 10 }
+  },
+  pip2: {
+    n: "A Caçada Noturna", giver: ["pip"], req: () => G.story.stage >= 2 && qState("pip1") === "done",
+    d: "O Pip quer ver um aventureiro de verdade caçando morcegos à noite nos Campos.",
+    obj: [{ k: "kill", t: "morcego", n: 5, txt: "Derrote Morcegos (Campos, à noite)" }],
+    offer: [["Agora que tenho estilingue, quero aprender a caçar! Os morcegos dos Campos saem à noite..."], ["Derrota 5 deles? Eu fico olhando lá do portão, bem escondidinho. Juro que não chego perto!"]],
+    accept: "Combinado, mas fique no portão!", remind: null,
+    done: [["Uau, você viu aquele mergulho? E você PÁ, PÁ, PÁ! Eu anotei tudo no meu caderno de aventuras."], ["Toma um Petisco Mágico que eu guardava. Pro seu pet, claro. Ele também lutou bem!"]],
+    reward: { xp: 70, items: [["petisco", 1]], rep: 10 }
+  },
   fogos_pip: {
-    n: "Os Fogos do Pip", giver: ["pip"], req: () => G.story.stage >= 3,
+    n: "Os Fogos do Pip", giver: ["pip"], req: () => G.story.stage >= 3 && qState("pip2") === "done",
     d: "O Pip quer fazer fogos de artifício escondido do Bento. Ele precisa de pólvora dos goblins.",
     obj: [{ k: "have", id: "polvora", n: 3, take: true, txt: "Pólvora (Goblins Bombardeiros da floresta)" }],
     offer: [["Psiu! {nome}! Quero fazer fogos de artifício para alegrar a vila..."], ["Mas o Bento NÃO pode saber! Os goblins bombardeiros carregam pólvora. Me traz 3?"]],
     accept: "Segredo nosso.", remind: null,
     choice: true,
     reward: { xp: 80, rep: 0 }
+  },
+  gor1: {
+    n: "Fole Novo para a Forja", giver: ["gorim"], req: () => G.story.stage >= 1,
+    d: "O fole da forja do Gorim está furado. Ele precisa de couro e presas para fazer um novo.",
+    obj: [{ k: "have", id: "pele", n: 3, take: true, txt: "Pele de Lobo" }, { k: "have", id: "presa", n: 3, take: true, txt: "Presa de Javali" }],
+    offer: [["Ouviu esse chiado? É o meu fole, furado que nem peneira. Sem ar, o fogo não esquenta direito."], ["Traga 3 Peles de Lobo e 3 Presas de Javali e eu faço um fole novo. E te devo uma!"]],
+    accept: "Vou caçar o material.", remind: "Lobos e javalis vivem nos Campos do Leste. As presas ficam no javali, as peles no lobo... óbvio, né?",
+    done: [["Couro bom, presas firmes! Agora sim a forja vai rugir."], ["Meu velho mestre, Hald, dizia que forja com fôlego faz lâmina com alma. Tome, pelo trabalho."]],
+    reward: { xp: 60, gold: 60, items: [["orbe", 1]], rep: 15 }
+  },
+  gor2: {
+    n: "O Martelo de Hald", giver: ["gorim"], req: () => qState("gor1") === "done" && !!G.story.minaOpen,
+    d: "O mestre do Gorim, Hald, desapareceu no desabamento da Mina Abandonada há vinte anos, com o seu martelo.",
+    obj: [{ k: "have", id: "martelo", n: 1, take: true, txt: "Ache o Martelo de Hald (sala do desabamento, Mina Abandonada)" }],
+    offer: [["Então o Aldric abriu a mina? Faz vinte anos que ninguém entra lá..."], ["Meu mestre, Hald, desceu para ver uns cristais estranhos e nunca voltou. Se achar o martelo dele, traga para mim. É tudo que eu peço."]],
+    accept: "Vou procurar o martelo.", remind: "A sala do desabamento fica a oeste da galeria grande da mina. O martelo tem uma runa de fogo.",
+    done: [["É ele... O martelo do mestre Hald. Ainda sinto o calor da runa."], ["Obrigado, {nome}. De verdade. Agora o velho pode descansar em paz."]],
+    reward: { xp: 150, gold: 100, rep: 20 }
+  },
+  gor3: {
+    n: "A Lâmina de Hald", giver: ["gorim"], req: () => qState("gor2") === "done",
+    d: "Com o martelo do mestre, o Gorim quer forjar uma arma lendária para você.",
+    obj: [{ k: "have", id: "cristal", n: 3, take: true, txt: "Cristal da Mina" }, { k: "have", id: "orbe_chefe", n: 1, take: true, txt: "Orbe do Chefe" }],
+    offer: [["Andei pensando... O mestre Hald sempre quis forjar uma arma com cristal da mina. Nunca teve a chance."], ["Com o martelo dele, 3 Cristais da Mina e 1 Orbe do Chefe, eu forjo essa arma. Para você."]],
+    accept: "Vou buscar os materiais.", remind: "Os Golens de Cristal da mina soltam cristais. O Orbe do Chefe cai de chefes e campeões.",
+    done: [["*TANG! TANG! TANG!* ... Pronto. A Lâmina de Hald, forjada com o martelo dele e o fogo da minha forja."], ["Ela é sua, herói. Use bem."]],
+    reward: { xp: 180, equip: { slot: "arma", r: 4 }, rep: 25 }
+  },
+  nina1: {
+    n: "Notícias do Tavo", giver: ["brom", "nina"], req: () => G.story.stage >= 2 && !!G.story.raid,
+    d: "O Tavo, filho do Brom e irmão da Nina, é soldado de Valtor. A patrulha dele sumiu perto da vila há um mês.",
+    obj: [{ k: "flag", f: "tavoTomas", n: 1, txt: "Pergunte ao guarda do portão leste dos Campos sobre a patrulha do Tavo" }],
+    offer: [["Você viu como os goblins estão ousados... Isso me lembra o nosso Tavo. Ele é soldado de Valtor."], ["A patrulha dele passou pelos Campos há um mês e nunca mais deu notícia. O guarda do portão deve saber de algo. Pode perguntar?"]],
+    accept: "Vou perguntar ao guarda.", remind: null,
+    done: [["Para a Floresta Sombria? E acharam um acampamento perto do riacho... Então ainda há esperança."], ["Obrigado por perguntar. Isto é para você."]],
+    reward: { xp: 50, gold: 40, rep: 10 }
+  },
+  nina2: {
+    n: "A Insígnia no Riacho", giver: ["brom", "nina"], req: () => qState("nina1") === "done" && G.story.stage >= 3,
+    d: "Restos de um acampamento da patrulha do Tavo foram vistos perto do riacho, no sul da Floresta Sombria.",
+    obj: [{ k: "have", id: "insignia", n: 1, take: true, txt: "Procure sinais do Tavo no sul da Floresta Sombria" }],
+    offer: [["Se há um acampamento perto do riacho da floresta, talvez o Tavo tenha deixado alguma coisa lá."], ["Por favor, procure. Qualquer coisa. Eu preciso saber."]],
+    accept: "Vou procurar no riacho.", remind: "O riacho fica no sul da Floresta Sombria, perto da trilha que sai dos Campos.",
+    done: [["É a insígnia dele... Olha atrás: tem um mapa riscado com a ponta de uma faca."], ["Uma mina... ao sul dos Campos. Ele foi para a Mina Abandonada! Ele pode estar vivo!"]],
+    reward: { xp: 80, gold: 60, rep: 15 }
+  },
+  nina3: {
+    n: "Resgate na Mina", giver: ["brom", "nina"], req: () => qState("nina2") === "done" && !!G.story.minaOpen,
+    d: "O mapa na insígnia aponta para a Mina Abandonada. O Tavo pode estar preso lá dentro.",
+    obj: [{ k: "flag", f: "tavoFound", n: 1, txt: "Encontre o Tavo na Mina Abandonada (sala do desabamento)" }],
+    offer: [["O Aldric abriu a Mina Abandonada? Então é agora ou nunca!"], ["Encontre o nosso Tavo, {nome}. Ele está lá dentro, eu sinto."]],
+    accept: "Vou trazer o Tavo de volta.", remind: "O desabamento fica a oeste da galeria grande da mina. Cuidado com os cristais!",
+    done: [["TAVO! Ele entrou pela porta mancando, sujo de terra... e rindo! Você trouxe ele de volta!"], ["Isto era dele. Ele insistiu que fosse seu: a Insígnia de Valtor. Que ela te proteja como você protegeu a nossa família."]],
+    reward: { xp: 180, uq: "tavo", rep: 30 }
   }
 };
 function qData(){ return G.story.q || (G.story.q = {}); }
@@ -109,7 +181,7 @@ function qState(id){
   if(s) return qReady(id) ? "ready" : "active";
   return Q.req() ? "avail" : "locked";
 }
-function objProg(o, s){ return o.k === "kill" ? Math.min(o.n, (s.p && s.p[o.t]) || 0) : Math.min(o.n, count(o.id)); }
+function objProg(o, s){ if(o.k === "flag") return G.story[o.f] ? 1 : 0; return o.k === "kill" ? Math.min(o.n, (s.p && s.p[o.t]) || 0) : Math.min(o.n, count(o.id)); }
 function qReady(id){ const Q = QUESTS[id], s = qData()[id]; return !!s && Q.obj.every(o => objProg(o, s) >= o.n); }
 function acceptQuest(id, extra){
   qData()[id] = Object.assign({ p: {}, t: Date.now() }, extra || {}); SFX.item();
@@ -164,7 +236,8 @@ function turnInPip(n){
 }
 // Marcas sobre as cabeças: "!" missão disponível, "?" pronta para entregar
 function questMarkFor(n){
-  if(n.id === "doran" && (G.story.stage === 0 || G.story.stage === 2 || (G.story.stage === 4 && !G.story.ruins) || (G.story.stage >= 5 && !G.story.ruinsDone && !G.story.ruins))) return "!";
+  const mm = mainMark(n); if(mm) return mm;
+  if(n.id === "doran" && (G.story.stage === 0 || (G.story.stage === 2 && G.story.raid) || (G.story.stage >= 5 && !G.story.ruinsDone && !G.story.ruins))) return "!";
   let mark = null;
   for(const id in QUESTS){ const Q = QUESTS[id]; if(!Q.giver.includes(n.id)) continue; const s = qState(id); if(s === "ready") return "?"; if(s === "avail") mark = "!"; }
   return mark;

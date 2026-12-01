@@ -34,7 +34,7 @@ function updateHUD(dt){
   }
   $("btnBag").classList.toggle("badge", P.pts > 0 || G.inv.some(e => e.eq && e.eq.nw));
   const it = G.mode === "play" ? findInteract() : null;
-  const a = it ? (it.k === "npc" ? "💬" : it.k === "knock" ? "🚪" : it.k === "rune" ? "🔷" : it.k === "board" ? "📌" : it.k === "herb" ? "🌸" : it.k === "lever" ? "⚙️" : it.k === "tablet" ? "📜" : it.k === "braz" ? "🔥" : it.k === "portal" ? "🌀" : it.k === "monument" ? "🗿" : it.k === "oracle" ? "🔮" : it.k === "forgeoff" ? "⚒️" : it.k === "cage" ? "🔓" : it.k === "twdoor" || it.k === "twexit" ? "🌀" : it.k === "twup" ? "⬆️" : "🧰") : C.icon;
+  const a = it ? (it.k === "npc" ? "💬" : it.k === "knock" ? "🚪" : it.k === "rune" ? "🔷" : it.k === "board" ? "📌" : it.k === "herb" ? "🌸" : it.k === "lever" ? "⚙️" : it.k === "tablet" ? "📜" : it.k === "braz" ? "🔥" : it.k === "portal" ? "🌀" : it.k === "monument" ? "🗿" : it.k === "oracle" ? "🔮" : it.k === "forgeoff" ? "⚒️" : it.k === "cage" ? "🔓" : it.k === "twdoor" || it.k === "twexit" ? "🌀" : it.k === "twup" ? "⬆️" : it.k === "wobj" ? it.o.w.ic : "🧰") : C.icon;
   if(a !== lastAct){ $("btnAtk").textContent = a; lastAct = a; }
   updatePetHud(); updateMinimap(.08);
   if(G.boss) $("bossFill").style.width = Math.max(0, G.boss.hp / G.boss.maxHp * 100) + "%";
@@ -42,12 +42,13 @@ function updateHUD(dt){
 function objective(){
   const st = G.story;
   const two = towerObjective(); if(two) return two;
+  const mo = mainObjective(); if(mo) return mo;
   switch(st.stage){
     case 0: return "📜 Fale com o Mestre Doran na praça da vila";
     case 1: return `📜 Derrote slimes nos Campos do Leste (${st.slimes}/5)`;
     case 2: return G.raid ? `⚔️ Defenda a vila! Goblins restantes: ${raidLeft()}` : st.raid ? "📜 Fale com o Mestre Doran na praça" : "📜 Volte à vila e fale com o Mestre Doran";
     case 3: return "📜 Derrote Grukk no fundo da Floresta Sombria";
-    case 4: return !st.ruins ? "📜 Leve o medalhão ao Mestre Doran, na vila" : st.ruins === 1 ? "📜 Vá às Ruínas de Aldor (norte dos Campos) e chegue à Pedra-Oráculo" : "📜 Toque a Pedra-Oráculo nas Ruínas de Aldor";
+    case 4: return recLv(!st.ruins ? "📜 Leve o medalhão ao Mestre Doran, na vila" : st.ruins === 1 ? "📜 Vá às Ruínas de Aldor (norte dos Campos) e chegue à Pedra-Oráculo" : "📜 Toque a Pedra-Oráculo nas Ruínas de Aldor", st.ruins === 1 ? 10 : 0);
     default: return st.ruins === 1 && !st.ruinsDone ? "📜 Epílogo: visite a Pedra-Oráculo nas Ruínas de Aldor" : "✅ Capítulo 1 concluído! Capítulo 2 em breve...";
   }
 }

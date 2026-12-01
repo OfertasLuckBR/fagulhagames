@@ -170,9 +170,13 @@ function onSkarnDefeated(e){
   else toast("Skarn derrotado! (O Orbe do Chefe dele só cai uma vez por dia.)");
   dropEquip(e.x, e.y, genItem({ minR: Math.random() < .35 ? 3 : 2, lv: 10, boost: 2 }));
   st.skarnKills = (st.skarnKills || 0) + 1;
+  const keyNow = st.stage === 4 && st.ms === "a3_chaves" && !frag().skarn;
+  if(keyNow){ frag().skarn = true; addItem("chave_runa", 1); G.timers.push({ t: 5.5, fn: () => { SFX.level(); toast(`🔑 Na coroa de Skarn estava encrustada uma Chave Rúnica (${keysCount()}/3)!`); keysCheck(); } }); }
   G.shake = 10; burst(e.x, e.y, 60, "#ffe066", 160);
   G.chests.push({ id: "toca_tmp", tmp: true, x: TOCA_PORTAL[0] * TS - 34, y: TOCA_PORTAL[1] * TS, r: 6, gold: 120, item: "pocao_g", q: 2, open: false });
-  G.timers.push({ t: 1.2, fn: () => say([["Skarn", "Grrr... a coroa... era minha..."], ["Skarn", "O Senhor Malgrath... prometeu... um reino de ouro..."], ["", "Um portal mágico se abriu no fundo do salão. Ele leva de volta à Floresta Sombria."]]) });
+  G.timers.push({ t: 1.2, fn: () => say(keyNow
+    ? [["Skarn", "Grrr... a coroa... e a pedra azul... eram minhas..."], ["Skarn", "O Senhor Malgrath ia pagar... um reino inteiro... por ela..."], ["", "Encrustada na coroa torta de Skarn, uma pedra azul brilha: uma Chave Rúnica!"], ["", "Um portal mágico se abriu no fundo do salão. Ele leva de volta à Floresta Sombria."]]
+    : [["Skarn", "Grrr... a coroa... era minha..."], ["Skarn", "O Senhor Malgrath... prometeu... um reino de ouro..."], ["", "Um portal mágico se abriu no fundo do salão. Ele leva de volta à Floresta Sombria."]]) });
   save();
 }
 function drawToca(list){

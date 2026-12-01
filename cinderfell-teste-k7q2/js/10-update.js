@@ -42,7 +42,7 @@ function update(dt){
   if(P.fenixCd > 0) P.fenixCd -= dt;
   if(P.hp > s.maxHp) P.hp = s.maxHp;
   if(input.atk && !P.dash && !P.charging && !findInteract()) playerAttack();
-  updateHazards(dt); updateRespawn(dt); updateRunes(); advanceClock(dt); updateQuestWorld(dt); updateFireworks(dt); updateToca(dt); updateTower(dt); updateAch(dt); enchParticles(); raidUpdate(); updateRuins(); updateAreaMusic(dt);
+  updateHazards(dt); updateRespawn(dt); updateRunes(); advanceClock(dt); updateQuestWorld(dt); updateFireworks(dt); updateToca(dt); updateTower(dt); updateAch(dt); updateMain(dt); if(typeof updateMina === "function") updateMina(dt); enchParticles(); raidUpdate(); updateRuins(); updateAreaMusic(dt);
 
   // saídas
   const tx = Math.floor(P.x / TS), ty = Math.floor(P.y / TS);
@@ -87,7 +87,7 @@ function update(dt){
       else if(e.ranged){
         if(d < 60){ ex = -ax; ey = -ay; } else if(d > 110){ ex = ax; ey = ay; } else { ex = -ay * .6 * e.strafe; ey = ax * .6 * e.strafe; }
         e.shootCd -= dt;
-        if(e.shootCd <= 0 && d < 175){ e.shootCd = rand(1.6, 2.3); G.projs.push({ x: e.x, y: e.y - 2, vx: ax * 140, vy: ay * 140, r: 3, own: "e", dmg: e.atk, life: 1.4, k: "earrow" }); tone(500, .06, "triangle", .03, -200); }
+        if(e.shootCd <= 0 && d < 175){ e.shootCd = rand(1.6, 2.3); G.projs.push({ x: e.x, y: e.y - 2, vx: ax * 140, vy: ay * 140, r: 3, own: "e", lv: e.lv, dmg: e.atk, life: 1.4, k: "earrow" }); tone(500, .06, "triangle", .03, -200); }
         e.flip = ax < 0;
       } else { ex = ax; ey = ay; }
     } else {

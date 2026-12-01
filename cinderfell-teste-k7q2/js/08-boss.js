@@ -28,6 +28,8 @@ function spawnHelper(e, type, ox, oy){
   for(let k = 0; k < 20; k++){ const x = e.x + ox + rand(-15, 15), y = e.y + oy + rand(-15, 15); if(!blocked(x, y, 7)){ const g = spawnEnemy(type, x, y, { lv: 7, minion: true, elite: false }); g.aggro = true; g.heard = true; burst(x, y, 12, "#5d8a3a", 60); return; } }
 }
 function updateBoss(e, dt, d){
+  if(!e.gapTip){ e.gapTip = true; const g = lvGap(e.lv); if(g >= 2) G.timers.push({ t: 2.5, fn: () => toast(`⚠️ ${e.d.n.split(",")[0]} é nível ${e.lv} e você é nível ${G.P.lvl}: seus golpes vão fazer pouco dano. Fique mais forte antes!`) }); }
+  if(e.type === "colosso") return updateColosso(e, dt, d);
   if(e.type === "skarn") return updateSkarn(e, dt, d);
   if(e.type === "guardiao") return updateGuardian(e, dt, d);
   const P = G.P; e.timer -= dt;
@@ -44,7 +46,7 @@ function updateBoss(e, dt, d){
       e.flip = ax < 0;
       if(e.timer <= 0){
         const n = e.phase === 3 ? 5 : 3, a0 = Math.atan2(ay, ax);
-        for(let i = 0; i < n; i++){ const a = a0 + (i - (n - 1) / 2) * .28; G.projs.push({ x: e.x, y: e.y - 6, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, r: 4, own: "e", dmg: Math.round(e.atk * 1.1), life: 1.6, k: "axe" }); }
+        for(let i = 0; i < n; i++){ const a = a0 + (i - (n - 1) / 2) * .28; G.projs.push({ x: e.x, y: e.y - 6, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, r: 4, own: "e", lv: e.lv, dmg: Math.round(e.atk * 1.1), life: 1.6, k: "axe" }); }
         SFX.whoosh(); e.st = "chase"; e.timer = rand(2, 2.8) / enr;
       }
       break;
@@ -95,6 +97,7 @@ function updateBoss(e, dt, d){
 function onBossDefeated(e){
   if(e.type === "skarn") return onSkarnDefeated(e);
   if(e.type === "guardiao") return onGuardianDefeated(e);
+  if(e.type === "colosso") return onColossoDefeated(e);
   for(let i = 0; i < 3; i++) addDrop(e.x, e.y, "item", "orbe");
   for(let i = 0; i < 2; i++) addDrop(e.x, e.y, "item", "orbe_chefe");
   const st = G.story; st.bossDead = true; st.stage = 4; G.boss = null; music.play("vitoria"); G.hz = [];
@@ -112,5 +115,5 @@ function onBossDefeated(e){
     ["Grukk", "Mas não importa... o Mestre Malgrath... já sabe de você..."],
     ["Grukk", "O reino... vai cair... hahaha..."],
     ["", "Grukk deixou cair um medalhão estranho, frio como gelo."]
-  ], () => { giveEquip(genItem({ uq: "medalhao", lv: 9 })); SFX.item(); toast("Obteve: Medalhão Sombrio (lendário, amaldiçoado). Veja na mochila!"); G.timers.push({ t: 3.5, fn: () => toast("📜 Leve o medalhão ao Mestre Doran, na vila.") }); }) });
+  ], () => { giveEquip(genItem({ uq: "medalhao", lv: 9 })); SFX.item(); toast("Obteve: Medalhão Sombrio (lendário, amaldiçoado). Veja na mochila!"); if(!G.story.teo){ G.story.ms = "a2_teo"; G.timers.push({ t: 3.5, fn: () => toast("📜 Um choro vem do norte da clareira: liberte o Teo!") }); } else G.timers.push({ t: 3.5, fn: () => toast("📜 Leve o medalhão ao Mestre Doran, na vila.") }); save(); }) });
 }

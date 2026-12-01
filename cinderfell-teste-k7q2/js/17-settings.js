@@ -2,7 +2,7 @@
 /* =========================================================
    CONFIGURAÇÕES, PAUSA E AJUDA
    ========================================================= */
-const VERSION = "0.16.2";
+const VERSION = "0.17.1";
 const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto" };
 const SET = Object.assign({}, SET_DEF, store.get("eldoria_settings", {}));
 // migra o "mudo" da versão antiga
@@ -114,6 +114,7 @@ function openHelp(){
       <h4>⚒️ Ferreiro e encantamentos</h4>
       <p>O ferreiro Gorim (perto da casa do Doran, das 8h às 16h) melhora equipamentos de +1 a +5. O 🗿 Monumento dos Antigos, nos Campos do Leste, encanta a arma da sua classe com Fogo, Gelo ou Raio: além do nível, ele pede Orbes de Essência (caem de monstros, mais das elites) e Orbes do Chefe (caem de chefes e campeões).</p>
       <p>🕳️ A Toca dos Goblins fica no norte da Floresta Sombria: uma masmorra com alavancas, emboscada, braseiros e o chefe Skarn.</p>
+      <p>⛏️ A Mina Abandonada fica no sul dos Campos (o eremita Aldric tem a chave): acenda os lampiões, vença a emboscada e enfrente o Colosso de Cristal.</p>
       <h4>🗼 Torre dos Desafios</h4>
       <p>A partir do nível ${TOWER_LV}, um portal de fogo se acende na vila, perto da casa da Lia. Na torre, cada andar tem monstros mais fortes; a cada 5 andares aparece um Campeão e um baú. Ao vencer um andar, suba a escada ⬆️ (recupera um pouco de vida) ou saia pelo portal 🌀. Toda semana a torre tem um modificador diferente. Cair lá dentro não faz perder ouro, e você pode recomeçar de 5 em 5 andares até o seu recorde.</p>
       <h4>🏆 Conquistas e presente diário</h4>

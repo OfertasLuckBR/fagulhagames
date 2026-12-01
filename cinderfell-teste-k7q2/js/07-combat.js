@@ -17,7 +17,7 @@ function hitEnemy(e, mult, kx, ky, kp = 90){
   if(e.dead) return;
   if(e.invT > 0){ floatText(e.x, e.y - 14 * e.sc, "Imune", "#b8c0cc"); return; }
   const s = stats();
-  mult *= bestBonus(e.type) * enchMult();
+  mult *= bestBonus(e.type) * enchMult() * gapOut(e.lv);
   if(G.P.buffs && G.P.buffs.roll > 0){ mult *= 1 + (G.P.bm.roll || .5); G.P.buffs.roll = 0; floatText(G.P.x, G.P.y - 24, "Golpe certeiro!", "#9ad0ff"); }
   const r = dmgCalc(s, mult, e.def);
   if(e.armor) r.d = Math.max(1, Math.round(r.d * (1 - e.armor)));
@@ -86,12 +86,12 @@ function killEnemy(e){
   if(!e.boss && Math.random() < (d.eqc || 0) * luck) dropEquip(e.x, e.y, genItem({ lv: e.lv + randi(-1, 1) }));
   if(s.autoloot) for(let i = n0; i < G.drops.length; i++) G.drops[i].auto = true;
   const st = G.story;
-  if(e.type === "slime" && st.stage === 1){
+  if(e.type === "slime" && st.stage === 1 && !st.ms && st.slimes < 5){
     st.slimes++;
-    if(st.slimes >= 5){ st.stage = 2; toast("Treinamento concluído! Volte e fale com o Mestre Doran."); SFX.item(); questXp(25); save(); }
+    if(st.slimes >= 5){ st.ms = "a1_doran"; toast("Treinamento concluído! Volte e fale com o Mestre Doran."); SFX.item(); questXp(25); save(); }
     else toast(`Slimes derrotados: ${st.slimes}/5`);
   }
-  questKill(e);
+  questKill(e); mainKill(e); if(typeof minaKill === "function") minaKill(e);
   achCount("kills"); if(e.elite) achCount("elites"); twKill(e);
   if(e.boss){ const bk = "boss_" + e.type; if(!G.story[bk]){ G.story[bk] = true; G.timers.push({ t: 2, fn: () => addBrasas(20, `primeira vitória contra ${d.n.split(",")[0]}`) }); } }
   if(e.boss) onBossDefeated(e); else onMobDeath(e);
@@ -128,7 +128,7 @@ function hurtPlayer(n, src){
   if(P.inv > 0 || G.mode !== "play") return 0;
   const s = stats();
   if(Math.random() * 100 < s.dodge){ P.inv = .35; floatText(P.x, P.y - 16, "Esquivou!", "#9ad0ff"); tone(900, .08, "sine", .04, 400); return 0; }
-  let d = Math.max(1, Math.round(n * rand(.9, 1.1) * defMult(s.def) * s.taken));
+  let d = Math.max(1, Math.round(n * rand(.9, 1.1) * defMult(s.def) * s.taken * gapIn(src && (src.lv || (src.src && src.src.lv)))));
   if(P.buffs && P.buffs.arcane > 0 && P.mp > 0){ const ab = Math.min(Math.round(d * .6), Math.floor(P.mp)); P.mp -= ab; d -= ab; if(ab) floatText(P.x + 8, P.y - 10, "🔮" + ab, "#c9a0ff"); }
   P.hp -= d; P.inv = .7;
   if(s.thorns && src && src.d && !src.dead && !src.boss){ const r = Math.max(1, Math.round(d * s.thorns * 2)); src.hp -= r; src.flash = .12; floatText(src.x, src.y - 14, r, "#ffb52e"); if(src.hp <= 0) killEnemy(src); }

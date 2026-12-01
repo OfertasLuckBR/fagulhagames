@@ -151,7 +151,7 @@ function classScreen(){
 function newGame(cls, name){
   G.P = newPlayer(cls, cleanName(name)); G.timers = []; G.boss = null; G.tw = null; G.playTime = 0;
   G.inv = []; G.eq = starterGear(cls); G.shop = null; G.pets = []; G.petActive = -1; G.pet = null; refreshHeroSprite(); ensureSkills(G.P);
-  G.story = { stage: 0, slimes: 0, chests: {}, bossDead: false };
+  G.story = { stage: 0, slimes: 0, chests: {}, bossDead: false, frag: {} };
   const s = stats(); G.P.hp = s.maxHp; G.P.mp = s.maxMp;
   cutscene([{ scene: "capitulo", title: "Capítulo 1", t: "Como Tudo Começou", sfx: "boom", dur: 3.8 }], () => {
     enterPlay(); const A = AREAS.vila; loadArea("vila", A.start.x * TS, A.start.y * TS);

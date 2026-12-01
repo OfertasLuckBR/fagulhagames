@@ -33,6 +33,12 @@ const ITEMS = {
   essencia_fatuo: { n: "Chama Fria", t: "mat", p: 18, ic: ["potion", "#8ad8ff"], d: "Uma chaminha azul presa num frasco. Não esquenta nada." },
   osso:   { n: "Osso Antigo", t: "mat", p: 12, ic: ["mat", "#e8e0d0"], d: "Amarelado pelo tempo. Arrepiante." },
   pena_fenix: { n: "Pena da Fênix", t: "vip", p: 0, ic: ["mat", "#ff7a2e"], d: "Item VIP. Se você cair em batalha, ela é usada sozinha e você renasce na hora com metade da vida." },
+  bilhete: { n: "Bilhete Goblin", t: "chave", p: 0, ic: ["scroll", "#c8b890"], d: "Rabiscos em língua goblin, com uma lua desenhada. Alguém precisa traduzir isto." },
+  oleo: { n: "Óleo Ardente", t: "chave", p: 0, ic: ["potion", "#ff7a2e"], d: "Preparado pela Lia. Queima até espinhos encantados por xamãs." },
+  chave_runa: { n: "Chave Rúnica", t: "chave", p: 0, ic: ["medal", "#7df9ff"], d: "Uma das três chaves que os magos de Aldor esconderam. Juntas, abrem o Portão de Aldor." },
+  insignia: { n: "Insígnia Amassada", t: "chave", p: 0, ic: ["medal", "#c0a060"], d: "Insígnia da guarda de Valtor. Tem um nome gravado: TAVO." },
+  martelo: { n: "Martelo de Hald", t: "chave", p: 0, ic: ["mat", "#9aa3b0"], d: "O martelo do mestre ferreiro Hald, perdido na mina há vinte anos." },
+  cristal: { n: "Cristal da Mina", t: "mat", p: 20, ic: ["mat", "#8ad8ff"], d: "Brilha sozinho no escuro. Ferreiros e magos pagam bem." },
   medalhao: { n: "Medalhão Sombrio", t: "chave", p: 0, ic: ["medal", "#6a32a0"], d: "Tem o selo de Malgrath. Pulsa com uma energia fria." }
 };
 const ICON_URL = {};
@@ -81,6 +87,10 @@ const EN = {
   esqueleto:  { n: "Esqueleto", spr: "skeleton", hp: 44, atk: 13, def: 2, spd: 44, r: 6, xp: 22, gold: [5, 10], aggro: 110, col: "#e8e0d0", lvl: 7, eqc: .15, drops: [["osso", .5]], rebuild: true,
     desc: "Guerreiros antigos que se levantam à noite nas Ruínas de Aldor. Às vezes os ossos se juntam de novo depois de caírem!", sfx: "screech" },
   pilar:      { n: "Pilar Rúnico", spr: "pylon", hp: 70, atk: 0, def: 3, spd: 0, r: 7, xp: 10, gold: [0, 0], aggro: 0, col: "#ffb52e", lvl: 8, eqc: 0, drops: [], noElite: true, nobest: true, still: true },
+  golem_cristal:{ n: "Golem de Cristal", spr: "golemC", hp: 95, atk: 17, def: 7, spd: 24, r: 7, xp: 34, gold: [8, 14], aggro: 90, col: "#8ad8ff", lvl: 9, eqc: .2, drops: [["cristal", .5], ["pocao", .1]], scale: 1.25, heavy: true, shatter: true,
+    desc: "Golens que cresceram no fundo da Mina Abandonada. Ao se partir, soltam estilhaços: afaste-se quando um deles cair!", sfx: "grunt" },
+  colosso:    { n: "Colosso de Cristal", spr: "crystal", hp: 6000, atk: 23, def: 7, spd: 26, r: 12, xp: 380, gold: [260, 320], aggro: 500, col: "#b48aff", boss: true, scale: 2.4, lvl: 11, drops: [],
+    desc: "O coração vivo da Mina Abandonada, guardião da terceira Chave Rúnica. Faz chover estilhaços, ergue espinhos de cristal em linha e, ferido, chama golens de cristal.", sfx: "grunt" },
   guardiao:   { n: "Guardião de Aldor", spr: "guardian", hp: 4200, atk: 21, def: 6, spd: 24, r: 12, xp: 300, gold: [220, 280], aggro: 500, col: "#7d8290", boss: true, scale: 2.4, lvl: 10, drops: [],
     desc: "Colosso de pedra que protege a Pedra-Oráculo há séculos. Na metade da luta, ergue um escudo ligado a dois Pilares Rúnicos: destrua os pilares para quebrá-lo.", sfx: "grunt" },
   grukk:      { n: "Grukk, o Líder Goblin", spr: "grukk", hp: 2000, atk: 17, def: 4, spd: 36, r: 11, xp: 180, gold: [180, 220], aggro: 500, col: "#5d8a3a", boss: true, scale: 2, lvl: 9, drops: [],

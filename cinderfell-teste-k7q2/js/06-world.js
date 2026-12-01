@@ -5,6 +5,7 @@
 function solidAt(x, y){
   const A = G.area, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
   if(tx < 0 || ty < 0 || tx >= A.w || ty >= A.h) return true;
+  if(tx === THORN_X && A.id === "floresta" && thornsUp()) return true;
   if(G.gateSet && G.gateSet.size && G.gateSet.has(tx + "," + ty)) return true;
   return SOLID.has(A.map[ty][tx]);
 }
@@ -25,7 +26,7 @@ function loadArea(id, x, y, fromSave){
   G.P.x = x; G.P.y = y; G.P.kx = G.P.ky = 0;
   G.enemies = []; G.hz = []; G.respawn = []; G.specT = 1; G.projs = []; G.drops = []; G.fx = []; G.parts = []; G.texts = []; G.boss = null; G.areas = []; G.minions = []; G.P.dash = null; G.P.charging = null;
   $("bossbar").classList.add("hidden");
-  G.npcs = A.npcs.map(n => ({ ...n, x: 0, y: 0, hx: 0, hy: 0, r: 5, t: Math.random() * 3, tx: 0, ty: 0, cur: null, hidden: false }));
+  G.npcs = A.npcs.filter(n => !n.req || n.req()).map(n => ({ ...n, x: 0, y: 0, hx: 0, hy: 0, r: 5, t: Math.random() * 3, tx: 0, ty: 0, cur: null, hidden: false }));
   placeNpcs(true);
   G.chests = A.chests.map(c => ({ ...c, x: c.x * TS + 8, y: c.y * TS + 8, r: 6, open: !!G.story.chests[c.id] }));
   for(const [type, fx, fy] of A.fixed || []) spawnEnemy(type, fx * TS, fy * TS);
@@ -36,7 +37,7 @@ function loadArea(id, x, y, fromSave){
   if(G.story && G.story.stage >= 1) G.timers.push({ t: 2.5, fn: () => { if(G.mode === "play") vipDailyLogin(); } });
   G.timers.push({ t: 3.4, fn: () => calAuto() });
   if(id === "torre") twEnter(); else G.tw = null;
-  if(id === "toca"){ tocaReset(); if(!fromSave) G.timers.push({ t: 1.4, fn: () => toast("⚠️ Toca dos Goblins: recomendado nível 8 ou mais.") }); } else { G.dun = null; G.gateSet = null; }
+  if(id === "mina") minaEnter(fromSave); else if(id === "toca"){ tocaReset(); if(!fromSave) G.timers.push({ t: 1.4, fn: () => toast("⚠️ Toca dos Goblins: recomendado nível 8 ou mais.") }); } else { G.dun = null; G.gateSet = null; }
   G.smoke = []; spawnLife(); spawnPetBody();
   if(!G.scene) music.play(areaTrack());
   showAreaName(A.name);

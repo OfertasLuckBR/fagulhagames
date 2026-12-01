@@ -6,6 +6,11 @@
 
 /* ---------- Nível dos monstros e XP ---------- */
 const LV_STEP = { hp: .18, atk: .1, xp: .28, gold: .15 };
+/* Diferença de nível: lutar contra quem está acima do seu nível é bem mais difícil
+   (você causa menos dano e recebe mais). Abaixo do seu nível não muda nada. */
+function lvGap(lv){ return lv && G.P ? lv - G.P.lvl : 0; }
+function gapOut(lv){ const g = lvGap(lv); return g > 0 ? Math.max(.45, 1 - .09 * g) : 1; }
+function gapIn(lv){ const g = lvGap(lv); return g > 0 ? Math.min(1.9, 1 + .11 * g) : 1; }
 function mobLevelFor(type, A){ const d = EN[type], base = d.lvl || 1; return A && A.lv ? Math.max(base, randi(A.lv[0], A.lv[1])) : base; }
 // Quanto da XP o herói recebe conforme a diferença de nível (monstro mais forte dá bônus)
 function xpFactor(mobLv){
@@ -161,7 +166,7 @@ const MOB_AI = {
   pilar(){ return [0, 0]; },
   fogo_fatuo(e, dt, dT, T, ax, ay){
     e.shootCd -= dt; e.flip = ax < 0;
-    if(e.shootCd <= 0 && dT < 160){ e.shootCd = rand(1.8, 2.6); G.projs.push({ x: e.x, y: e.y - 8, vx: ax * 110, vy: ay * 110, r: 4, own: "e", dmg: e.atk, life: 1.8, k: "wisp", onHit: () => slowP(1.2) }); tone(1200, .12, "sine", .03, -500); }
+    if(e.shootCd <= 0 && dT < 160){ e.shootCd = rand(1.8, 2.6); G.projs.push({ x: e.x, y: e.y - 8, vx: ax * 110, vy: ay * 110, r: 4, own: "e", lv: e.lv, dmg: e.atk, life: 1.8, k: "wisp", onHit: () => slowP(1.2) }); tone(1200, .12, "sine", .03, -500); }
     const v = keepRange(e, dT, ax, ay, 70, 120), sp = e.spd * (e.slow > 0 ? .5 : 1);
     flyMove(e, v[0] * sp * dt + Math.sin(e.t * 2) * 10 * dt, v[1] * sp * dt + Math.cos(e.t * 1.7) * 10 * dt);
     return [0, 0];
@@ -236,7 +241,7 @@ function finishCast(e, T){
     G.fx.push({ k: "ring", x: e.x, y: e.y, life: .5, max: .5, r: 60, col: "#7cff9a" }); SFX.heal();
   } else {
     const a0 = Math.atan2(T.y - e.y, T.x - e.x);
-    for(let i = -1; i <= 1; i++){ const a = a0 + i * .26; G.projs.push({ x: e.x, y: e.y - 4, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, r: 4, own: "e", dmg: e.atk, life: 1.6, k: "dark", onHit: () => slowP(1.5) }); }
+    for(let i = -1; i <= 1; i++){ const a = a0 + i * .26; G.projs.push({ x: e.x, y: e.y - 4, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, r: 4, own: "e", lv: e.lv, dmg: e.atk, life: 1.6, k: "dark", onHit: () => slowP(1.5) }); }
     SFX.magic();
   }
 }
@@ -279,6 +284,7 @@ function onMobDeath(e){
   queueRespawn(e); dropOrbs(e);
   e.cast = null;
   if(d.split) G.timers.push({ t: .05, fn: () => { for(let i = 0; i < 2; i++){ const x = e.x + (i ? 6 : -6), y = e.y + rand(-3, 3); if(blocked(x, y, 4)) continue; const m = spawnEnemy(d.split, x, y, { lv: e.lv, minion: true, elite: false }); m.aggro = true; m.heard = true; m.kx = (i ? 1 : -1) * 90; } } });
+  if(d.shatter){ floatText(e.x, e.y - 16, "Estilhaços!", "#8ad8ff", true); teleHz(e.x, e.y, 30, .9, Math.round(e.atk * 1.1), { rgb: "140,220,255" }); }
   if(d.poison) addHz({ k: "poison", x: e.x, y: e.y + 2, r: 13, t: 5, dps: Math.max(2, e.atk * .5) });
   if(e.vengeful){ floatText(e.x, e.y - 18, "Cuidado!", "#ffb52e", true); teleHz(e.x, e.y, 32, 1, Math.round(e.atk * 1.6), { rgb: "255,170,40" }); }
   if(e.elite){ dropEquip(e.x, e.y, genItem({ lv: e.lv, minR: 1 })); floatText(e.x, e.y - 30, "Elite derrotado!", "#ffe066", true); }

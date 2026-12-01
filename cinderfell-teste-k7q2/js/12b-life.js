@@ -197,6 +197,7 @@ function drawMiniOn(cv2, big){
   for(const n of G.npcs){ if(n.hidden && !questMarkFor(n)) continue; const q = !!questMarkFor(n); dot(n.x, n.y, (q ? 1.8 : 1.2) * u, q ? "#ffe066" : "#e8d8b8"); }
   if(A.id === TOWER_DOOR.area && towerUnlocked()) dot(TOWER_DOOR.x * TS, TOWER_DOOR.y * TS, 1.8 * u, "#ff9a3c");
   if(A.id === "torre" && G.tw && G.tw.state === "clear") dot(TW_STAIRS[0] * TS, TW_STAIRS[1] * TS, 2 * u, "#ffe066");
+  mainMiniDots(dot, u);
   if(petAlive()) dot(G.pet.x, G.pet.y, 1.1 * u, "#9fffb0");
   dot(P.x, P.y, 1.8 * u, "#ffffff", "#1a1424");
 }

@@ -90,7 +90,7 @@ function render(){
   if(A.id === "campos") list.push({ y: 1.6 * TS, f: drawAldorGate });
   if(A.id === MONUMENT.area) list.push({ y: MONUMENT.y * TS + 2, f: drawMonument });
   if(inToca()){ for(const k in G.dun.gates) if(G.dun.gates[k]) list.push({ y: TOCA_GATES[k][0][1] * TS + 15, f: drawGates }); drawToca(list); }
-  drawTower(list); if(A.id === TOWER_DOOR.area) list.push({ y: TOWER_DOOR.y * TS + 2, f: drawTowerDoor });
+  drawTower(list); drawMainObjs(list); if(typeof drawMinaObjs === "function") drawMinaObjs(list); if(A.id === TOWER_DOOR.area) list.push({ y: TOWER_DOOR.y * TS + 2, f: drawTowerDoor });
   for(const r of A.runes || []) list.push({ y: r.y * TS, f: () => drawRune(r) });
   for(const e of G.enemies) list.push({ y: e.y, f: () => drawEnemy(e) });
   list.push({ y: P.y, f: drawPlayer });
@@ -213,7 +213,7 @@ function render(){
   if(dark > .15) for(const wn of A.wins) light(wn.x, wn.y + 4, 14, "255,190,90", .25 * glow);
   for(const p of G.projs) if(p.k !== "arrow" && p.k !== "earrow" && p.k !== "axe") light(p.x, p.y, p.k === "fire" ? 30 : 18, p.k === "fire" ? "255,140,50" : "190,140,255", .35);
   for(const f of G.fx) if(f.k === "boom") light(f.x, f.y, f.r * 1.6, "255,150,60", .5 * f.life / f.max);
-  herbLights(light); monLight(light); tocaLights(light); towerLights(light); towerDoorLight(light); oracleLight(light);
+  herbLights(light); monLight(light); tocaLights(light); towerLights(light); mainLights(light); if(typeof minaLights === "function") minaLights(light); towerDoorLight(light); oracleLight(light);
   if(A.id === FORGE.area && G.npcs.some(n => n.id === "gorim" && !n.hidden)) light(FORGE.x * TS, FORGE.y * TS, 34, "255,140,50", .35);
   if(nk > 0){ light(P.x, P.y - 4, 46, "255,210,150", .16 * nk); for(const r of A.runes || []) if(runeOn(r.id)) light(r.x * TS, r.y * TS - 10, 26, "125,249,255", .3 * nk + .1); }
   if(petAlive() && G.pet.pd.type === "coruja") light(G.pet.x, G.pet.y - 6, 40 + 15 * petStage(G.pet.pd.lvl), "220,230,255", .35);
@@ -238,7 +238,7 @@ function render(){
   ctx.globalAlpha = 1;
   if(G.mode === "play"){
     const it = findInteract();
-    if(it){ const o = it.o, yy = o.y - 22 + Math.sin(t * 5) * 1.5; ctx.font = "bold 7px sans-serif"; ctx.fillStyle = "rgba(0,0,0,.6)"; const lb = (it.k === "npc" ? "Falar" : it.k === "knock" ? "Bater" : it.k === "rune" ? "Viajar" : it.k === "board" ? "Ler" : it.k === "herb" ? "Colher" : it.k === "lever" ? "Puxar" : it.k === "tablet" ? "Ler" : it.k === "braz" ? "Acender" : it.k === "portal" ? "Sair" : it.k === "monument" ? "Monumento" : it.k === "oracle" ? "Tocar" : it.k === "forgeoff" ? "Forja" : it.k === "cage" ? "Libertar" : it.k === "twdoor" ? "Torre" : it.k === "twup" ? "Subir" : it.k === "twexit" ? "Sair" : "Abrir") + (PC ? " [F]" : ""), lw = PC ? 40 : 26; ctx.fillRect(o.x - lw / 2, yy - 5, lw, 10); ctx.fillStyle = "#ffe066"; ctx.fillText(lb, o.x, yy); }
+    if(it){ const o = it.o, yy = o.y - 22 + Math.sin(t * 5) * 1.5; ctx.font = "bold 7px sans-serif"; ctx.fillStyle = "rgba(0,0,0,.6)"; const lb = (it.k === "npc" ? "Falar" : it.k === "knock" ? "Bater" : it.k === "rune" ? "Viajar" : it.k === "board" ? "Ler" : it.k === "herb" ? "Colher" : it.k === "lever" ? "Puxar" : it.k === "tablet" ? "Ler" : it.k === "braz" ? "Acender" : it.k === "portal" ? "Sair" : it.k === "monument" ? "Monumento" : it.k === "oracle" ? "Tocar" : it.k === "forgeoff" ? "Forja" : it.k === "cage" ? "Libertar" : it.k === "twdoor" ? "Torre" : it.k === "twup" ? "Subir" : it.k === "twexit" ? "Sair" : it.k === "wobj" ? it.o.w.label : "Abrir") + (PC ? " [F]" : ""), lw = PC ? 40 : 26; ctx.fillRect(o.x - lw / 2, yy - 5, lw, 10); ctx.fillStyle = "#ffe066"; ctx.fillText(lb, o.x, yy); }
   }
   drawTutArrow();
   // efeitos de tela: raios de sol, chuva, relâmpago
@@ -267,7 +267,7 @@ function drawNpc(n){
   const bob = n.moving ? -Math.abs(Math.sin((t * 6 + ph) * Math.PI)) : 0;
   const br = n.moving ? 1 : 1 + Math.sin(t * 2.6 + ph) * .03;
   shadow(n.x, n.y + n.r, 5);
-  drawSpr(n.spr, n.x, n.y + n.r + 1 + bob, n.flip, false, 1, 1, fr, n.moving ? Math.sin((t * 6 + ph) * Math.PI) * .05 : 0, 2 - br, br);
+  drawSpr(n.spr, n.x, n.y + n.r + 1 + bob, n.flip, false, n.sc || 1, 1, fr, n.moving ? Math.sin((t * 6 + ph) * Math.PI) * .05 : 0, 2 - br, br);
   const qm = questMarkFor(n); if(qm) drawQuestMark(n.x, n.y - 16, qm);
 }
 function drawPlayer(){

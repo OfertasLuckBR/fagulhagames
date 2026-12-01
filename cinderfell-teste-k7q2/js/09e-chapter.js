@@ -17,6 +17,7 @@ function raidCheck(){
     const e = spawnEnemy(i === 5 ? "goblin_arq" : "goblin", x * TS, y * TS, { lv: 5, minion: true, elite: false });
     e.hp = e.maxHp = Math.round(e.maxHp * .6); e.atk = Math.round(e.atk * .65); e.xp = Math.round(e.xp * .7); e.raid = true; e.aggro = true;
   });
+  if(G.raidIntroDone){ G.raidIntroDone = false; music.play("boss"); G.timers.push({ t: .5, fn: () => say([["Mestre Doran", "Eles vieram, como dizia o bilhete! Os aldeões estão trancados em casa. Expulse esses goblins, {nome}!"]]) }); return; }
   G.timers.push({ t: .4, fn: () => cutscene([
     { scene: "ataque", t: "Ao voltar dos Campos, {nome} vê fumaça subindo dos telhados de Pedraverde..." },
     { scene: "ataque", t: "Goblins! Eles invadiram a vila enquanto você treinava!", sfx: "roar" }
@@ -42,7 +43,8 @@ function ruinsEnter(){
   if(st.stage === 4 && !st.ruins) st.ruins = 1;
   if(!st.ruinsGate){
     st.ruinsGate = true;
-    G.timers.push({ t: .6, fn: () => G.area.id === "ruinas" && say([["", "O Medalhão Sombrio vibra na sua mochila. O portão de pedra se abre com um estrondo..."], ["", "Ruínas de uma cidade antiga se espalham à sua frente. Lá no alto, uma pedra enorme brilha fraquinho: a Pedra-Oráculo."]]) });
+    if(count("chave_runa")) removeItem("chave_runa", count("chave_runa"));
+    G.timers.push({ t: .6, fn: () => G.area.id === "ruinas" && say([["", "As três Chaves Rúnicas giram nas fechaduras e o Medalhão Sombrio vibra na sua mochila. O portão de pedra se abre com um estrondo..."], ["", "Ruínas de uma cidade antiga se espalham à sua frente. Lá no alto, uma pedra enorme brilha fraquinho: a Pedra-Oráculo."]]) });
   }
   G.ruinsBoss = "idle";
 }
@@ -99,7 +101,7 @@ function updateGuardian(e, dt, d){
       e.flip = ax < 0;
       if(e.timer <= 0){
         const n = e.enraged ? 5 : 3, a0 = Math.atan2(ay, ax);
-        for(let i = 0; i < n; i++){ const a = a0 + (i - (n - 1) / 2) * .3; G.projs.push({ x: e.x, y: e.y - 16, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, r: 5, own: "e", dmg: Math.round(e.atk * 1.1), life: 1.8, k: "rock" }); }
+        for(let i = 0; i < n; i++){ const a = a0 + (i - (n - 1) / 2) * .3; G.projs.push({ x: e.x, y: e.y - 16, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, r: 5, own: "e", lv: e.lv, dmg: Math.round(e.atk * 1.1), life: 1.8, k: "rock" }); }
         SFX.whoosh(); e.st = "chase"; e.timer = rand(2.2, 3.2) / enr;
       }
       break;
@@ -173,7 +175,7 @@ function chapterEnd(){ chapterFinale(false); }
 /* ---------- Portão de Aldor (desenhado nos Campos) ---------- */
 function drawAldorGate(){
   if(G.area.id !== "campos") return;
-  const x = 20 * TS, y = 1.6 * TS, open = G.story.stage >= 4;
+  const x = 20 * TS, y = 1.6 * TS, open = aldorOpen();
   for(const sx of [-1, 1]){ const px = x + sx * 22; ctx.fillStyle = "#1a1424"; ctx.fillRect(px - 6, y - 26, 12, 30); ctx.fillStyle = "#9a968a"; ctx.fillRect(px - 5, y - 25, 10, 28); ctx.fillStyle = "#b8b4a8"; ctx.fillRect(px - 5, y - 25, 3, 28); }
   ctx.fillStyle = "#1a1424"; ctx.fillRect(x - 28, y - 32, 56, 8); ctx.fillStyle = "#8a8678"; ctx.fillRect(x - 27, y - 31, 54, 6);
   ctx.fillStyle = open ? "rgba(180,140,255,.8)" : "#4d515c"; ctx.beginPath(); ctx.arc(x, y - 28, 2.5, 0, 7); ctx.fill();

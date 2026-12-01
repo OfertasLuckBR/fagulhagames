@@ -94,6 +94,7 @@ const UNIQ = {
   magnetico:  { n: "Anel Magnético", slot: "anel", r: 1, ic: "ring", col: "#9aa3b0", st: {}, sp: { magnet: 3 }, d: "Puxa ouro e itens de muito mais longe." },
   jade:       { n: "Amuleto de Jade Ancestral", slot: "colar", r: 1, ic: "amulet", col: "#3fbf7f", st: { regen: 1 }, sp: {}, d: "Regenera vida aos poucos." },
   guardiao:   { n: "Talismã do Guardião", slot: "colar", r: 3, ic: "amulet", col: "#d8e0ec", st: { res: 4 }, sp: { taken: -.1 }, d: "Reduz 10% de todo dano recebido." },
+  tavo:       { n: "Insígnia de Valtor", slot: "colar", r: 3, ic: "medal", col: "#c0a060", st: { hp: 25, res: 3 }, sp: { taken: -.06 }, d: "Presente do soldado Tavo. Reduz 6% de todo dano recebido.", quest: true },
   medalhao:   { n: "Medalhão Sombrio", slot: "colar", r: 4, ic: "medal", col: "#6a32a0", st: {}, sp: { dmg: .4, hpPct: -.25 }, d: "Tem o selo de Malgrath. Amaldiçoado: +40% de dano, mas -25% de vida máxima.", quest: true, cursed: true }
 };
 /* Poderes lendários (itens lendários que não são únicos) */

@@ -36,6 +36,7 @@ function updateDialog(dt){
 function talkTo(n, knocked, skipQ){
   const st = G.story, nm = n.name, P = G.P, h = hourNow();
   if(Math.abs(P.x - n.x) > 1) n.flip = P.x < n.x;
+  if((!knocked || mainMark(n)) && mainTalk(n)) return;
   if(!knocked && !skipQ && !(n.id === "doran" && (st.stage === 0 || st.stage === 2)) && questTalk(n)) return;
   if(n.id === "pip" && st.pipMad && Math.random() < .5) return say([[nm, "Hunf. Não falo com dedo-duro... (O Pip ainda está chateado.)"]], n.mode !== "wander" ? () => openShop("pip") : null);
   const sp = n.cur != null && n.sch ? n.sch[n.cur] : null, atTavern = !!sp && G.area.id === "vila" && sp[2] > 20 && sp[2] < 25 && sp[3] > 18;
@@ -131,6 +132,7 @@ function findInteract(){
   if(best) return { k: "npc", o: best };
   for(const n of G.npcs) if(n.hidden && n.mode === "home" && dist(n, P) < 22) return { k: "knock", o: n };
   const r = nearRune(); if(r) return { k: "rune", o: { x: r.x * TS, y: r.y * TS - 6, r } };
+  const mi = mainInteract(); if(mi) return mi;
   const tc = tocaInteract(); if(tc) return tc;
   const tw = towerInteract(); if(tw) return tw;
   if(oracleNear()) return { k: "oracle", o: { x: G.area.oracle.x * TS, y: G.area.oracle.y * TS - 32 } };
@@ -144,7 +146,7 @@ function findInteract(){
 }
 function action(){
   const it = findInteract();
-  if(it){ input.atk = false; if(it.k === "npc") talkTo(it.o); else if(it.k === "knock") knockDoor(it.o); else if(it.k === "rune") openRunes(it.o.r); else if(it.k === "board") openBoard(); else if(it.k === "monument") openMonument(); else if(it.k === "oracle") touchOracle(); else if(it.k === "forgeoff") say([["", "A forja está apagada. O Gorim trabalha aqui das 8h às 16h."]]); else if(["lever", "tablet", "braz", "portal"].includes(it.k)) tocaAction(it); else if(it.k.startsWith("tw")) towerAction(it); else if(it.k === "herb") pickHerb(it.o.i); else if(it.k === "cage") rescueCub(); else openChest(it.o); return; }
+  if(it){ input.atk = false; if(it.k === "npc") talkTo(it.o); else if(it.k === "knock") knockDoor(it.o); else if(it.k === "rune") openRunes(it.o.r); else if(it.k === "board") openBoard(); else if(it.k === "monument") openMonument(); else if(it.k === "oracle") touchOracle(); else if(it.k === "forgeoff") say([["", "A forja está apagada. O Gorim trabalha aqui das 8h às 16h."]]); else if(["lever", "tablet", "braz", "portal"].includes(it.k)) tocaAction(it); else if(it.k.startsWith("tw")) towerAction(it); else if(it.k === "wobj") it.o.w.act(); else if(it.k === "herb") pickHerb(it.o.i); else if(it.k === "cage") rescueCub(); else openChest(it.o); return; }
   playerAttack();
 }
 

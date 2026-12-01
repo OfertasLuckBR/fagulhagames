@@ -372,6 +372,9 @@ reg("lia", "villager", { h: "#e8c25a", c: "#f4f4f4", n: "#c0392b", b: "#b07ae0" 
 reg("vil1", "villager", { h: "#6b3e1f", c: "#3f8f3a" }, null, 12);
 reg("vil2", "villager", { h: "#1a1424", c: "#c0392b" }, null, 12);
 reg("pip", "villager", { h: "#e8a040", c: "#3a7ac0", n: "#2a5a9a" }, null, 12);
+reg("aldric", "villager", { h: "#ececec", c: "#5a4a7a", b: "#3a2a50" }, { 5: "....kwwwwwwk....", 6: ".....kwwwwk....." }, 12);
+reg("teo", "villager", { h: "#c0782a", c: "#e0b040", n: "#5a8a3a" }, null, 12);
+reg("tavo", "warrior", { r: "#7a5a2a", m: "#a8a090" }, null, 13);
 reg("brom", "villager", { h: "#3a2a1a", c: "#f4f4f4", n: "#8a5a2b", b: "#5a3618", S: "#3a2a1a" }, { 6: ".....kSSSSk....." }, 12);
 reg("nina", "villager", { h: "#c0392b", c: "#e8c25a", n: "#8a5a2b", b: "#6a32a0" }, null, 12);
 reg("guard2", "warrior", { r: "#7a1f1f", m: "#9aa0aa", M: "#5c6470" }, null, 13);
@@ -424,6 +427,8 @@ reg("dragon2", "dragon", { r: "#3a2a6a", R: "#1a1040", y: "#b07ae0", e: "#ff3030
 reg("golem", "golem", { x: "#8a8f99", X: "#5c6470", c: "#7df9ff" });
 reg("golem2", "golem", { x: "#5a4a3a", X: "#3a2a1a", c: "#ff7a2e" });
 reg("golemR", "golem", { x: "#8a8478", X: "#5a5448", c: "#7df9ff" });
+reg("golemC", "golem", { x: "#8ad8ff", X: "#3a6a9a", c: "#ffffff" });
+reg("crystal", "golem", { x: "#b48aff", X: "#5a3aa0", c: "#7df9ff" });
 reg("guardian", "golem", { x: "#7d8290", X: "#4d515c", c: "#ffb52e" });
 
 /* Ícones de itens */

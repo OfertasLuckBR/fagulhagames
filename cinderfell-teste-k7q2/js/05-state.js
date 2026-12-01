@@ -126,7 +126,7 @@ function loadGame(i = G.slot){
   const s = migrateSave(r.data); G.slot = i; G.timers = []; G.boss = null; G.tw = null;
   G.P = newPlayer(s.P.cls, cleanName(s.P.name)); Object.assign(G.P, s.P); G.P.name = cleanName(s.P.name);
   G.P.cds = {}; G.P.buffs = {}; G.P.bm = {}; ensureSkills(G.P);
-  G.inv = s.inv || []; G.eq = s.eq; G.story = s.story; G.playTime = s.play || 0; G.shop = s.shop || null;
+  G.inv = s.inv || []; G.eq = s.eq; G.story = s.story; migrateStory(G.story); G.playTime = s.play || 0; G.shop = s.shop || null;
   G.pets = s.pets || []; G.petActive = s.petActive != null ? s.petActive : -1; G.pet = null;
   refreshHeroSprite();
   if(G.P.hp <= 0) G.P.hp = stats().maxHp;
