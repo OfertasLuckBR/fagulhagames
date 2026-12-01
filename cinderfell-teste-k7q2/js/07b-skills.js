@@ -135,7 +135,7 @@ function useSkill(slot){
   if(P.mp < cost){ toast("Mana insuficiente!"); SFX.deny(); P.cds[id] = .3; return; }
   const ok = SK_FN[id](P, L, s);
   if(ok === false) return;
-  P.mp -= cost; P.cds[id] = skCdOf(s, L); P.atkAnim = .18;
+  P.mp -= cost; P.cds[id] = skCdOf(s, L); P.atkAnim = .18; P.castT = .4; P.castId = id;
   gainSkillXp(id, 1); tutEvent("skill");
 }
 const SK_FN = {

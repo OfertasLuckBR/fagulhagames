@@ -2,8 +2,8 @@
 /* =========================================================
    CONFIGURAÇÕES, PAUSA E AJUDA
    ========================================================= */
-const VERSION = "0.17.1";
-const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto" };
+const VERSION = "0.21.1";
+const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto", gfx: "hd", zoom: "normal", diff: "normal" };
 const SET = Object.assign({}, SET_DEF, store.get("eldoria_settings", {}));
 // migra o "mudo" da versão antiga
 if(store.get("eldoria_muted", false)){ SET.sfx = 0; store.del("eldoria_muted"); }
@@ -42,7 +42,8 @@ function openPause(){
   const P = G.P, C = CLASSES[P.cls];
   openPanel("pause", `<div class="pbox" style="max-width:420px;text-align:center">
     <div class="phead"><span>⏸️ Pausado</span><button class="xbtn" data-act="close">✕</button></div>
-    <div class="muted" style="margin-bottom:6px">${P.name} · ${C.nome} nível ${P.lvl} · ${G.area ? G.area.name : ""}</div>
+    <div class="muted" style="margin-bottom:6px">${P.name} · ${C.nome} nível ${P.lvl} · ${G.area ? G.area.name : ""} · ${diff().ic} ${diff().n}</div>
+    <div class="small" style="margin-bottom:8px;color:#ffc08a">${evtNextText()}</div>
     <div class="menu" style="animation:none">
       <button class="btn" data-act="close">▶ Continuar</button>
       <button class="btn alt" data-act="savenow">💾 Salvar agora<small style="display:block;font-size:11px;font-weight:normal;color:#a99cc4">${G.lastSave ? "Último save: " + new Date(G.lastSave).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Espaço " + (G.slot + 1)}</small></button>
@@ -68,6 +69,9 @@ function renderSettings(confirmWipe){
     <div class="setrow"><label>🎵 Música</label><div class="rng">${sl("music")}</div></div>
     <div class="setrow"><label>🔊 Efeitos sonoros</label><div class="rng">${sl("sfx")}</div></div>
     <div class="setrow"><label>📳 Vibração</label>${tg("vib", "Ligada", "Desligada")}</div>
+    <div class="setrow"><label>⚔️ Dificuldade<small>${diff().d}</small></label>${ch("diff", Object.keys(DIFFS).map(k => [k, DIFFS[k].ic + " " + DIFFS[k].n]))}</div>
+    <div class="setrow"><label>🎨 Gráficos<small>Detalhado: personagens com volume e contornos mais suaves</small></label>${ch("gfx", [["hd", "Detalhado"], ["classic", "Clássico"]])}</div>
+    <div class="setrow"><label>🔍 Câmera<small>Perto deixa os personagens maiores</small></label>${ch("zoom", [["longe", "Longe"], ["normal", "Normal"], ["perto", "Perto"]])}</div>
     <div class="setrow"><label>🔢 Números de dano</label>${tg("dmg", "Mostrar", "Esconder")}</div>
     <div class="setrow"><label>🖥️ Interface<small>Automático detecta se é celular ou computador</small></label>${ch("ui", [["auto", "Automático"], ["mobile", "Celular"], ["pc", "Computador"]])}</div>
     <div class="setrow"><label>🔘 Tamanho dos botões</label>${ch("btn", [["P", "Pequeno"], ["M", "Médio"], ["G", "Grande"]])}</div>
@@ -115,6 +119,12 @@ function openHelp(){
       <p>O ferreiro Gorim (perto da casa do Doran, das 8h às 16h) melhora equipamentos de +1 a +5. O 🗿 Monumento dos Antigos, nos Campos do Leste, encanta a arma da sua classe com Fogo, Gelo ou Raio: além do nível, ele pede Orbes de Essência (caem de monstros, mais das elites) e Orbes do Chefe (caem de chefes e campeões).</p>
       <p>🕳️ A Toca dos Goblins fica no norte da Floresta Sombria: uma masmorra com alavancas, emboscada, braseiros e o chefe Skarn.</p>
       <p>⛏️ A Mina Abandonada fica no sul dos Campos (o eremita Aldric tem a chave): acenda os lampiões, vença a emboscada e enfrente o Colosso de Cristal.</p>
+      <h4>🕸️ Capítulo 2: o Bosque das Teias</h4>
+      <p>Depois da Pedra-Oráculo, fale com o Doran. A trilha fica no sul da Floresta Sombria (monstros de nível 12 a 16). Aranhas se encolhem antes de dar o bote: saia do círculo. A Aranha Cuspideira prende você na teia. No Ninho, as teias do chão deixam você lento. Kharrak e a Rainha podem ser enfrentados de novo depois da história.</p>
+      <h4>🔥 Evento: Arauto das Cinzas</h4>
+      <p>Todo dia às 12h e às 20h (horário de Brasília), por 30 minutos, um meteoro cai na Cratera das Cinzas, no noroeste dos Campos do Leste (nível 4 ou mais). O Arauto fica mais forte junto com você e larga Brasa Eterna, Orbe do Chefe e equipamentos raros. Às vezes cai um item lendário ou um dos únicos do evento: Anel das Cinzas e Coração de Brasa.</p>
+      <h4>⚔️ Dificuldade</h4>
+      <p>Normal, Difícil ou Pesadelo, nas Configurações. Quanto mais difícil, mais vida, dano e elites os monstros têm, e mais XP, ouro e itens raros eles largam. Muda na hora, para os monstros que aparecerem depois.</p>
       <h4>🗼 Torre dos Desafios</h4>
       <p>A partir do nível ${TOWER_LV}, um portal de fogo se acende na vila, perto da casa da Lia. Na torre, cada andar tem monstros mais fortes; a cada 5 andares aparece um Campeão e um baú. Ao vencer um andar, suba a escada ⬆️ (recupera um pouco de vida) ou saia pelo portal 🌀. Toda semana a torre tem um modificador diferente. Cair lá dentro não faz perder ouro, e você pode recomeçar de 5 em 5 andares até o seu recorde.</p>
       <h4>🏆 Conquistas e presente diário</h4>
@@ -141,8 +151,11 @@ $("panel").addEventListener("click", ev => {
     case "quit": save(); $("panel").classList.add("hidden"); $("panel").innerHTML = ""; panelKind = null; G.boss = null; titleScreen(); return;
     case "set": {
       const k = el.dataset.k, v = el.dataset.v;
-      SET[k] = (k === "btn" || k === "hand" || k === "ui") ? v : v === "1";
-      saveSettings(); SFX.click(); if(k === "vib" && SET.vib) vibrate(60); renderSettings(); return;
+      SET[k] = (k === "btn" || k === "hand" || k === "ui" || k === "gfx" || k === "zoom" || k === "diff") ? v : v === "1";
+      saveSettings(); SFX.click(); if(k === "vib" && SET.vib) vibrate(60);
+      if(k === "gfx" && (v === "hd") !== GFX_HD){ if(G.P && G.area) save(); toast("🎨 Aplicando os gráficos..."); setTimeout(() => location.reload(), 500); return; }
+      if(k === "diff" && G.P && G.area){ toast(`${diff().ic} Dificuldade ${diff().n}: vale para os monstros que aparecerem daqui pra frente.`); }
+      renderSettings(); return;
     }
     case "wipe": SFX.deny(); renderSettings(true); return;
     case "rgo": travelRune(el.dataset.id); return;

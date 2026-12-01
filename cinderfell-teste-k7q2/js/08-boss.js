@@ -30,6 +30,9 @@ function spawnHelper(e, type, ox, oy){
 function updateBoss(e, dt, d){
   if(!e.gapTip){ e.gapTip = true; const g = lvGap(e.lv); if(g >= 2) G.timers.push({ t: 2.5, fn: () => toast(`⚠️ ${e.d.n.split(",")[0]} é nível ${e.lv} e você é nível ${G.P.lvl}: seus golpes vão fazer pouco dano. Fique mais forte antes!`) }); }
   if(e.type === "colosso") return updateColosso(e, dt, d);
+  if(e.type === "kharrak") return updateKharrak(e, dt, d);
+  if(e.type === "vesper") return updateVesper(e, dt, d);
+  if(e.type === "arauto") return updateArauto(e, dt, d);
   if(e.type === "skarn") return updateSkarn(e, dt, d);
   if(e.type === "guardiao") return updateGuardian(e, dt, d);
   const P = G.P; e.timer -= dt;
@@ -98,6 +101,9 @@ function onBossDefeated(e){
   if(e.type === "skarn") return onSkarnDefeated(e);
   if(e.type === "guardiao") return onGuardianDefeated(e);
   if(e.type === "colosso") return onColossoDefeated(e);
+  if(e.type === "kharrak") return onKharrakDefeated(e);
+  if(e.type === "vesper") return onVesperDefeated(e);
+  if(e.type === "arauto") return onArautoDefeated(e);
   for(let i = 0; i < 3; i++) addDrop(e.x, e.y, "item", "orbe");
   for(let i = 0; i < 2; i++) addDrop(e.x, e.y, "item", "orbe_chefe");
   const st = G.story; st.bossDead = true; st.stage = 4; G.boss = null; music.play("vitoria"); G.hz = [];

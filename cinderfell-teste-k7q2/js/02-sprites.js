@@ -297,6 +297,114 @@ const SPRDEF = {
     "...kkkkkkkkkk...",
     "................"
   ],
+  spider: [
+    "................",
+    "................",
+    ".....kkkkkk.....",
+    "....kXxxxxXk....",
+    "...kXxxzzxxXk...",
+    ".k.kxxzzzzxxk.k.",
+    "k.kkXxxzzxxXkk.k",
+    "..k.kXxxxxXk.k..",
+    "kk..kkXXXXkk..kk",
+    "..kkk.kxxk.kkk..",
+    ".k..kkxrrxkk..k.",
+    "k..k.kxxxxk.k..k",
+    "..k..kXyyXk..k..",
+    ".k....kykyk...k.",
+    "................",
+    "................"
+  ],
+  spider2: [
+    "................",
+    "................",
+    ".....kkkkkk.....",
+    "....kXxxxxXk....",
+    "k..kXxxzzxxXk..k",
+    ".k.kxxzzzzxxk.k.",
+    "..kkXxxzzxxXkk..",
+    ".k..kXxxxxXk..k.",
+    "k.kkkkXXXXkkkk.k",
+    "...k..kxxk..k...",
+    "..k.kkxrrxkk.k..",
+    ".k...kxxxxk...k.",
+    "k.k..kXyyXk..k.k",
+    "...k..kykyk.k...",
+    "................",
+    "................"
+  ],
+  beetle: [
+    "................",
+    "................",
+    "................",
+    ".....kkkkkk.....",
+    "...kkXxxxxXkk...",
+    "..kXxxwxxxxxXk..",
+    ".kkxxwxxkxxxxkk.",
+    "k.kxxxxxkxxxxk.k",
+    ".kkXxxxxkxxxxkk.",
+    "k.kXxxxxkxxxXk.k",
+    ".kkkXXxxkxXXkkk.",
+    "...kkkXXkXXkkk..",
+    "....kXrXXrXk....",
+    "...kyk.kk.kyk...",
+    "...kk......kk...",
+    "................"
+  ],
+  moth: [
+    "................",
+    "................",
+    "......k..k......",
+    ".......kk.......",
+    "..kkk..kk..kkk..",
+    ".kPPPk.kk.kPPPk.",
+    "kPPzPPkyykPPzPPk",
+    "kPzzzPkyykPzzzPk",
+    "kPPzPPkyykPPzPPk",
+    ".kPPPPkyykPPPPk.",
+    "..kPPkkyykkPPk..",
+    "..kPpPkyykPpPk..",
+    "...kPk.kk.kPk...",
+    "....k......k....",
+    "................",
+    "................"
+  ],
+  eggsac: [
+    "................",
+    "................",
+    "................",
+    "................",
+    "......kkkk......",
+    "....kkwwwwkk....",
+    "...kwwzwwwzwk...",
+    "..kwwwwwwwwwwk..",
+    "..kwzwwwwzwwwk..",
+    "..kwwwwwzwwwwk..",
+    "..kwwzwwwwwzwk..",
+    "...kwwwwwwwwk...",
+    "....kkwwwwkk....",
+    "..k...kkkk...k..",
+    "...k..k..k..k...",
+    "................"
+  ],
+  ember: [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".......k........",
+    "......kyk.......",
+    ".....kyyk.k.....",
+    "....kyoyykyk....",
+    "....koooyyyk....",
+    "...kooeoeooyk...",
+    "...koooooooyk...",
+    "...krooooooyk...",
+    "....krrooork....",
+    ".....krrrrk.....",
+    "......kkkk......",
+    "................"
+  ],
   chest: [
     "................",
     "................",
@@ -335,6 +443,12 @@ const SPRDEF = {
   ]
 };
 
+/* Gráficos "Detalhados" (padrão): cada sprite ganha volume (luz de cima, sombra embaixo)
+   e é redesenhado em resolução dobrada com Scale2x, que suaviza diagonais sem perder o estilo pixel art.
+   "Clássico" mantém os sprites originais 16×16. */
+/* No modo Detalhado, personagens e monstros são desenhados 12% maiores que os blocos do cenário, para destacar. */
+const GFX_HD = (() => { try{ return (JSON.parse(localStorage.getItem("eldoria_settings") || "{}").gfx || "hd") === "hd"; }catch(e){ return true; } })();
+const CHAR_K = GFX_HD ? 1.12 : 1;
 function makeSprite(rows, over, white){
   const w = 16, h = rows.length;
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -349,8 +463,52 @@ function makeSprite(rows, over, white){
       x.fillStyle = col; x.fillRect(i, j, 1, 1);
     }
   }
-  return c;
+  return GFX_HD ? enhanceSprite(c, rows, white) : c;
 }
+function enhanceSprite(c, rows, white){
+  const w = c.width, h = c.height, src = c.getContext("2d").getImageData(0, 0, w, h).data;
+  const px = new Uint32Array(w * h), dv = new DataView(src.buffer);
+  for(let i = 0; i < w * h; i++) px[i] = dv.getUint32(i * 4);
+  const at = (i, j) => (i < 0 || j < 0 || i >= w || j >= h) ? 0 : px[j * w + i];
+  const luma = v => ((v >>> 24) * 3 + ((v >>> 16) & 255) * 6 + ((v >>> 8) & 255)) / 10;
+  const isK = (i, j) => rows ? (rows[j] || "")[i] === "k" : (at(i, j) & 255) > 0 && luma(at(i, j)) < 34;
+  const isLine = (i, j) => !at(i, j) || isK(i, j);
+  // 1) volume com luz "de verdade": realce quente vindo de cima, sombra fria embaixo (não mexe no contorno)
+  if(!white){
+    const out = px.slice();
+    const mix = (v, R, Gc, B, k) => { const r = v >>> 24, g = (v >>> 16) & 255, b = (v >>> 8) & 255, a = v & 255; const f = (q, to) => Math.round(q + (to - q) * k); return ((f(r, R) << 24) | (f(g, Gc) << 16) | (f(b, B) << 8) | a) >>> 0; };
+    for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){
+      const v = at(i, j); if(!v || (v & 255) < 200 || isK(i, j)) continue;
+      const up = isLine(i, j - 1), left = isLine(i - 1, j), down = isLine(i, j + 1), right = isLine(i + 1, j), down2 = isLine(i, j + 2);
+      let o = v;
+      if(up && !down) o = mix(v, 255, 244, 214, .34);
+      else if(left && !right) o = mix(v, 255, 240, 205, .16);
+      else if(down && !up) o = mix(v, 34, 26, 74, .36);
+      else if(right && !left) o = mix(v, 34, 26, 74, .18);
+      else if(down2) o = mix(v, 34, 26, 74, .1);           // sombra suave perto da base
+      out[j * w + i] = o;
+    }
+    px.set(out);
+  }
+  return scale2x(px, w, h);
+}
+/* Scale2x: dobra a resolução suavizando as diagonais (mantém o estilo pixel art) */
+function scale2x(px, w, h){
+  const at = (i, j) => (i < 0 || j < 0 || i >= w || j >= h) ? px[Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))] : px[j * w + i];
+  const W2 = w * 2, H2 = h * 2, o = new Uint32Array(W2 * H2);
+  for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){
+    const P = px[j * w + i], A = j > 0 ? px[(j - 1) * w + i] : 0, B = i < w - 1 ? px[j * w + i + 1] : 0, C = i > 0 ? px[j * w + i - 1] : 0, D = j < h - 1 ? px[(j + 1) * w + i] : 0;
+    let e0 = P, e1 = P, e2 = P, e3 = P;
+    if(C !== B && A !== D){ e0 = C === A ? C : P; e1 = A === B ? B : P; e2 = C === D ? C : P; e3 = D === B ? B : P; }
+    const k = j * 2 * W2 + i * 2; o[k] = e0; o[k + 1] = e1; o[k + W2] = e2; o[k + W2 + 1] = e3;
+  }
+  const c2 = document.createElement("canvas"); c2.width = W2; c2.height = H2;
+  const x2 = c2.getContext("2d"), id = x2.createImageData(W2, H2), dv2 = new DataView(id.data.buffer);
+  for(let i = 0; i < W2 * H2; i++) dv2.setUint32(i * 4, o[i]);
+  x2.putImageData(id, 0, 0);
+  return c2;
+}
+function canvasPx(c){ const w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data, dv = new DataView(d.buffer), px = new Uint32Array(w * h); for(let i = 0; i < w * h; i++) px[i] = dv.getUint32(i * 4); return px; }
 const SPR = {};
 function legFrames(rows, L){
   const a = rows.slice(), b = rows.slice(), H = rows.length, E = "................";
@@ -362,7 +520,7 @@ function reg(name, base, over = {}, patch = null, L = 0){
   if(patch) for(const k in patch) rows[k] = patch[k];
   const sets = [rows]; if(L) sets.push(...legFrames(rows, L));
   const frames = sets.map(r => makeSprite(r, over)), whites = sets.map(r => makeSprite(r, over, true));
-  SPR[name] = { img: frames[0], white: whites[0], frames, whites, w: 16, h: rows.length };
+  SPR[name] = { img: frames[0], white: whites[0], frames, whites, w: 16, h: rows.length, rows };
 }
 reg("warrior", "warrior", {}, null, 13); reg("archer", "archer", {}, null, 13); reg("mage", "mage", {}, null, 14);
 reg("guard", "warrior", { r: "#2e5fa8", m: "#d0d6e0" }, null, 13);
@@ -416,7 +574,25 @@ function makeCanopy(dark, v){
   return c;
 }
 const CANOPY = { light: [0, 1, 2].map(v => makeCanopy(false, v)), dark: [0, 1, 2].map(v => makeCanopy(true, v)) };
+if(GFX_HD) for(const k in CANOPY) CANOPY[k] = CANOPY[k].map(c => { const e = enhanceSprite(c, null, false); e.__hd = true; return e; });
 const FOGIMG = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); const g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, "rgba(220,230,235,1)"); g.addColorStop(1, "rgba(220,230,235,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
+/* Capítulo 2: aranhas, besouros, mariposas e o evento das cinzas */
+function regAlt(name, alt, over){ const S = SPR[name], f = makeSprite(SPRDEF[alt], over), w = makeSprite(SPRDEF[alt], over, true); S.frames = [S.frames[0], f, S.frames[0]]; S.whites = [S.whites[0], w, S.whites[0]]; }
+reg("spider", "spider", { x: "#4a3a52", X: "#2a1e32", z: "#c0392b", r: "#ff3030", y: "#e8e0d0" });
+reg("spiderS", "spider", { x: "#6a5a72", X: "#3a2e42", z: "#9a8aa2", r: "#ff5050", y: "#e8e0d0" });
+reg("spiderC", "spider", { x: "#7a8a3a", X: "#3e4a1a", z: "#e0e070", r: "#ffe066", y: "#d8f0a0" });
+reg("spiderD", "spider", { x: "#2a1838", X: "#140a1e", z: "#8a5ac0", r: "#c9a0ff", y: "#b090e0" });
+reg("queen", "spider", { x: "#cfc8e4", X: "#6a6088", z: "#7a5ac0", r: "#ff4060", y: "#f4f0ff" });
+for(const [k, o] of [["spider", { x: "#4a3a52", X: "#2a1e32", z: "#c0392b", r: "#ff3030", y: "#e8e0d0" }], ["spiderS", { x: "#6a5a72", X: "#3a2e42", z: "#9a8aa2", r: "#ff5050", y: "#e8e0d0" }], ["spiderC", { x: "#7a8a3a", X: "#3e4a1a", z: "#e0e070", r: "#ffe066", y: "#d8f0a0" }], ["spiderD", { x: "#2a1838", X: "#140a1e", z: "#8a5ac0", r: "#c9a0ff", y: "#b090e0" }], ["queen", { x: "#cfc8e4", X: "#6a6088", z: "#7a5ac0", r: "#ff4060", y: "#f4f0ff" }]]) regAlt(k, "spider2", o);
+reg("beetle", "beetle", { x: "#3a5a6a", X: "#1e3240", w: "#9ad0e0", r: "#ff5a3a", y: "#e8dcc0" });
+reg("beetleK", "beetle", { x: "#6a7a8a", X: "#2e3640", w: "#e0eef8", r: "#ffb52e", y: "#f4e8c8" });
+reg("moth", "moth", { P: "#b0a0d0", p: "#7a6aa0", z: "#ffe066", y: "#5a4a3a" });
+reg("eggsac", "eggsac", { w: "#ece6f4", z: "#e8c0d0" });
+reg("ember", "ember", { y: "#ffe066", o: "#ff9a3c", r: "#c0392b", e: "#5a1a0a" });
+reg("herald", "warrior", { m: "#3a3238", M: "#1e1a20", r: "#b8461a", R: "#5a1e08", s: "#2a2428", S: "#1a1418", e: "#ffb52e", n: "#5a2a1a", y: "#ffe066", b: "#2a2428", N: "#1a1418", o: "#ff9a3c" }, { 0: "..o..kkkkkk..o..", 1: "...okmmmmmmko..." }, 13);
+reg("mirela", "archer", { d: "#3a2a1a", G: "#6a4a2a", h: "#c0782a", n: "#3a2210", N: "#2a1810", l: "#8a5a2b", y: "#c0c0c8" }, null, 13);
+reg("davi", "villager", { h: "#c0782a", c: "#5a7a9a", n: "#3a2a1a", b: "#3a3a4a" }, null, 12);
+reg("vesperH", "villager", { h: "#e8e8f8", c: "#cfd8f0", n: "#8a9ac8", b: "#aab4dc", s: "#f4e0d0", S: "#d8c0b0" }, { 2: "...khhhhhhhhk...", 10: "...kkccccccckk.." }, 12);
 reg("chest", "chest"); reg("chestOpen", "chestOpen"); reg("dummy", "dummy");
 reg("petwolf", "wolf", { x: "#a07a50", z: "#f3e2c0", X: "#6b4a2a" }, null, 12);
 reg("petwolf2", "wolf", { x: "#7a6a62", z: "#e8e8e8", X: "#3a3030" }, null, 12);

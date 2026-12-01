@@ -49,6 +49,6 @@ function objective(){
     case 2: return G.raid ? `⚔️ Defenda a vila! Goblins restantes: ${raidLeft()}` : st.raid ? "📜 Fale com o Mestre Doran na praça" : "📜 Volte à vila e fale com o Mestre Doran";
     case 3: return "📜 Derrote Grukk no fundo da Floresta Sombria";
     case 4: return recLv(!st.ruins ? "📜 Leve o medalhão ao Mestre Doran, na vila" : st.ruins === 1 ? "📜 Vá às Ruínas de Aldor (norte dos Campos) e chegue à Pedra-Oráculo" : "📜 Toque a Pedra-Oráculo nas Ruínas de Aldor", st.ruins === 1 ? 10 : 0);
-    default: return st.ruins === 1 && !st.ruinsDone ? "📜 Epílogo: visite a Pedra-Oráculo nas Ruínas de Aldor" : "✅ Capítulo 1 concluído! Capítulo 2 em breve...";
+    default: return st.ruins === 1 && !st.ruinsDone ? "📜 Epílogo: visite a Pedra-Oráculo nas Ruínas de Aldor" : st.stage >= 6 ? "✅ Capítulo 2 · Parte 1 concluída! Valtor em breve..." : "✅ Capítulo 1 concluído!";
   }
 }

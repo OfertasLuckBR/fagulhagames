@@ -163,7 +163,7 @@ function chapterFinale(replay){
     { scene: "capitulo", title: "Fim do Capítulo 1", t: "Continua em: Capítulo 2 — A Saga", sfx: "boom", dur: 6 }
   ], () => {
     const st = G.story, first = st.stage < 5;
-    st.stage = 5; st.ruinsDone = true; enterPlay();
+    st.stage = Math.max(st.stage, 5); st.ruinsDone = true; enterPlay();
     const s = stats(); G.P.hp = s.maxHp; G.P.mp = s.maxMp;
     loadArea("vila", 15.5 * TS, 13.8 * TS);
     if(!replay){ if(first) questXp(150); toast("Capítulo 1 concluído! Jogo salvo."); }

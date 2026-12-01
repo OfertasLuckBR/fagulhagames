@@ -61,7 +61,8 @@ function count(id){ let n = 0; for(const s of G.inv) if(s.id === id) n += s.q; r
 /* Adiciona e devolve quantos NÃO couberam */
 function addItem(id, q = 1){
   for(const s of G.inv){ if(q <= 0) break; if(s.id === id && s.q < STACK_MAX){ const k = Math.min(q, STACK_MAX - s.q); s.q += k; q -= k; } }
-  while(q > 0 && G.inv.length < invCap()){ const k = Math.min(q, STACK_MAX); G.inv.push({ id, q: k }); q -= k; }
+  const force = ITEMS[id] && ITEMS[id].t === "chave";   // itens de história nunca se perdem
+  while(q > 0 && (G.inv.length < invCap() || force)){ const k = Math.min(q, STACK_MAX); G.inv.push({ id, q: k }); q -= k; }
   return q;
 }
 function removeItem(id, q = 1){
@@ -80,7 +81,7 @@ function autoSellCommon(){
   return true;
 }
 /* Dá um equipamento ao jogador; se não couber, cai no chão */
-function giveEquip(it){ if(!addEquip(it)) { addDrop(G.P.x, G.P.y, "eq", it); toast("🎒 Mochila cheia! O item ficou no chão."); return false; } return true; }
+function giveEquip(it){ if(it.uq && G.inv.length >= invCap()){ G.inv.push({ eq: it }); toast("🎒 Mochila acima do limite: venda ou guarde algo."); return true; } if(!addEquip(it)) { addDrop(G.P.x, G.P.y, "eq", it); toast("🎒 Mochila cheia! O item ficou no chão."); return false; } return true; }
 
 /* Salvar / carregar: 3 espaços, backup automático e código de transferência */
 const SLOTS = 3;

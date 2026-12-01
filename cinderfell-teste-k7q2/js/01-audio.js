@@ -80,6 +80,7 @@ const SFX = {
   cast(){ tone(300, .5, "sine", .04, 500, 0, .4); tone(600, .5, "triangle", .02, 400, .05, .4); },
   interrupt(){ tone(900, .08, "square", .05, -600); noise(.15, .08, 0, "highpass", 2000); },
   fuse(){ noise(.25, .03, 0, "highpass", 4000); },
+  hiss(){ noise(.35, .07, 0, "highpass", 3500, .6); tone(1800, .12, "sawtooth", .012, -900); },
   elite(){ [392, 494, 587].forEach((f, i) => tone(f, .25, "square", .035, 0, i * .07, .4)); }
 };
 /* ---------- Vibração ----------

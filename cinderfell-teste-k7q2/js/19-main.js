@@ -15,7 +15,9 @@ function loop(now){
   const dt = Math.min(.05, raw); G.t += dt; G.dtR = dt;
   try{
     if(G.scene){ G.scene.dt = dt; G.scene.t += dt; }
-    if(G.mode === "play"){ if(G.hitStop > 0){ G.hitStop -= raw; update(dt * .12); } else update(dt); }
+    if(G.slowT > 0){ G.slowT -= raw; }
+    if(G.mode === "play" && G.slowT > 0) update(dt * .28);
+    else if(G.mode === "play"){ if(G.hitStop > 0){ G.hitStop -= raw; update(dt * .12); } else update(dt); }
     else if(G.mode === "dialog"){ updateDialog(dt); updateFx(dt); }
     if(G.area && !G.scene && ["play", "dialog", "panel", "trans"].includes(G.mode)){ updateWeather(dt); updateLife(dt); }
     updateAmbience(dt);

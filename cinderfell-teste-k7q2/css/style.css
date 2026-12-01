@@ -34,6 +34,8 @@ img.ic{image-rendering:pixelated;width:32px;height:32px}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.5)}
 #areaName{position:absolute;top:28%;left:0;right:0;text-align:center;font-size:28px;font-weight:bold;letter-spacing:2px;color:#ffe9b0;text-shadow:0 3px 0 #000,0 0 14px #000;opacity:0;transition:opacity .7s}
 #bossbar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,46vw);text-align:center;font-size:12px;font-weight:bold;color:#ffb3b3;text-shadow:0 1px 2px #000}
+#evtPill{position:absolute;top:calc(46px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(90,20,0,.85),rgba(150,50,10,.85));border:1px solid #ff9a3c;border-radius:12px;padding:3px 12px;font-size:12px;font-weight:bold;color:#ffe0b0;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap;animation:evtGlow 1.6s ease-in-out infinite}
+@keyframes evtGlow{50%{box-shadow:0 0 12px rgba(255,140,40,.8)}}
 #bossbar .bar{height:14px;border:2px solid #7a1f1f}
 #bossbar .bar i{background:linear-gradient(#ff5252,#8e0000)}
 @media (max-aspect-ratio:1/1){#bossbar{top:auto;bottom:calc(230px + env(safe-area-inset-bottom));width:80vw}}

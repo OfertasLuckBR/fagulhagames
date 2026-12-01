@@ -220,6 +220,7 @@ const SCENES = {
     const ms = Math.max(20, hs * 6); sGlow(cx + 40, ty - 6, ms * 1.5, "170,80,255", .3 + Math.sin(t * 3) * .1); ctx.drawImage(iconCanvas("medalhao"), cx + 40 - ms / 2, ty - ms + 2, ms, ms);
   }
 };
+if(typeof TEIAS_SCENES !== "undefined") Object.assign(SCENES, TEIAS_SCENES);
 function drawScene(){
   const S = G.scene; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.save(); const z = 1 + Math.min(S.t, 14) * .005; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);

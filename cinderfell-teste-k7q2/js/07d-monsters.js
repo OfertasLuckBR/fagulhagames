@@ -21,17 +21,37 @@ function xpFactor(mobLv){
 }
 function lvlColor(L){ const d = L - G.P.lvl, f = xpFactor(L); return d >= 3 ? "#ff5a5a" : d >= 1 ? "#ffb52e" : f >= .6 ? "#ffffff" : f >= .25 ? "#9ad0ff" : "#8a8a9a"; }
 
+/* ---------- Dificuldade ----------
+   1) Curva de nível: do nível 5 em diante os monstros ficam bem mais resistentes e fortes
+      (acompanha o crescimento do herói, que ganha ataque e equipamento a cada nível).
+   2) Opção nas Configurações: Normal / Difícil / Pesadelo. Quanto mais difícil, mais XP, ouro e loot. */
+const DIFFS = {
+  normal:   { n: "Normal",   ic: "🙂", hp: 1,    atk: 1,    boss: 1,    bossAtk: 1,    elite: 1,   xp: 1,    gold: 1,    loot: 1,    rar: 1,    spd: 1,    d: "A aventura do jeito que ela foi feita." },
+  dificil:  { n: "Difícil",  ic: "😤", hp: 1.5,  atk: 1.3,  boss: 1.3,  bossAtk: 1.2,  elite: 1.6, xp: 1.3,  gold: 1.25, loot: 1.3,  rar: 1.35, spd: 1.04, d: "Monstros com +50% de vida e +30% de dano, mais elites. +30% de XP e mais loot." },
+  pesadelo: { n: "Pesadelo", ic: "💀", hp: 2.2,  atk: 1.65, boss: 1.75, bossAtk: 1.45, elite: 2.4, xp: 1.65, gold: 1.5,  loot: 1.65, rar: 1.8,  spd: 1.1,  d: "Monstros com mais que o dobro de vida, +65% de dano e muitas elites com 2 poderes. +65% de XP, loot bem melhor." }
+};
+function diff(){ return DIFFS[(typeof SET !== "undefined" && SET.diff) || "normal"] || DIFFS.normal; }
+function lvTierHp(L){ return 1 + .17 * Math.pow(Math.max(0, L - 4), 1.15); }
+function lvTierAtk(L){ return 1 + .085 * Math.pow(Math.max(0, L - 4), 1.1); }
+function eliteChanceFor(L){ return Math.min(.16, .06 + .012 * Math.max(0, L - 7)); }
 function setupMob(e, o){
-  const d = e.d, base = d.lvl || 1, L = Math.max(base, o.lv || base), k = L - base;
-  e.lv = L; e.hp = e.maxHp = Math.round(d.hp * (1 + LV_STEP.hp * k)); e.atk = Math.round(d.atk * (1 + LV_STEP.atk * k)); e.def = d.def + Math.floor(k * .4);
-  e.xp = Math.round(d.xp * (1 + LV_STEP.xp * k)); e.goldK = 1 + LV_STEP.gold * k; e.sc = d.scale || 1;
-  e.reg = o.reg || null; e.minion = !!o.minion; e.special = !!o.special; e.atkRate = 1;
+  const d = e.d, base = d.lvl || 1, L = Math.max(base, o.lv || base), k = L - base, D = diff();
+  const tH = d.boss ? D.boss : lvTierHp(L) * D.hp, tA = d.boss ? D.bossAtk : lvTierAtk(L) * D.atk;
+  e.lv = L; e.hp = e.maxHp = Math.round(d.hp * (1 + LV_STEP.hp * k) * tH); e.atk = Math.round(d.atk * (1 + LV_STEP.atk * k) * tA); e.def = d.def + Math.floor(k * .4) + (L >= 10 ? Math.floor((L - 8) / 2) : 0);
+  e.xp = Math.round(d.xp * (1 + LV_STEP.xp * k) * (d.boss ? 1 : (1 + (lvTierHp(L) - 1) * .45)) * D.xp); e.goldK = (1 + LV_STEP.gold * k) * D.gold; e.sc = d.scale || 1;
+  if(D.spd > 1 && !d.boss && e.spd) e.spd *= D.spd;
+  e.reg = o.reg || null; e.minion = !!o.minion; e.special = !!o.special; e.atkRate = D === DIFFS.pesadelo && !d.boss ? .88 : 1;
   if(d.caster) e.castCd = rand(2, 3.5);
   if(e.type === "goblin_bomb") e.throwCd = rand(1.2, 2.2);
-  if(e.type === "javali") e.chCd = rand(1, 2);
+  if(e.type === "javali" || d.charge) e.chCd = rand(1, 2);
+  if(d.leap) e.leapCd = rand(1, 2.2);
+  if(d.armor){ e.armor = d.armor; e.noKb = true; }
+  if(d.hatch){ e.hatchCd = rand(.6, 1.4); e.kids = 0; }
+  if(d.dust) e.dustT = rand(1, 2);
+  if(d.shade) e.blinkT = rand(3, 5);
   const canElite = !d.boss && !d.dummy && !d.noElite && !o.minion;
   if(o.mods) makeElite(e, o.mods.slice());
-  else if(canElite && o.elite !== false && Math.random() < (o.eliteChance != null ? o.eliteChance : .06)) makeElite(e);
+  else if(canElite && o.elite !== false && Math.random() < Math.min(.45, (o.eliteChance != null ? o.eliteChance : eliteChanceFor(L)) * D.elite)) makeElite(e);
 }
 
 /* ---------- Elites ---------- */
@@ -48,7 +68,8 @@ const ELITE_MODS = {
 function makeElite(e, mods){
   const keys = Object.keys(ELITE_MODS);
   mods = mods || [pick(keys)];
-  if(e.lv >= 15 && mods.length < 2 && Math.random() < .5){ const m2 = pick(keys); if(!mods.includes(m2)) mods.push(m2); }
+  const two = diff() === DIFFS.pesadelo ? (e.lv >= 8 ? .8 : .3) : e.lv >= 15 ? .6 : e.lv >= 10 ? .3 : 0;
+  if(mods.length < 2 && Math.random() < two){ const m2 = pick(keys); if(!mods.includes(m2)) mods.push(m2); }
   e.elite = true; e.mods = mods;
   e.hp = e.maxHp = Math.round(e.maxHp * 2.6); e.atk = Math.round(e.atk * 1.3); e.xp = Math.round(e.xp * 2.5);
   e.goldK *= 2.5; e.sc *= 1.18; e.r = Math.round(e.r * 1.15); e.aggroR *= 1.15;
@@ -101,6 +122,7 @@ function drawPlayerStatus(){
 // Inimigo acertou o jogador corpo a corpo
 function mobHitPlayer(e, dd){
   if(e.d.poison) poisonP(3.5, Math.max(2, e.atk * .45));
+  if(e.d.burnTouch) burnP(2.5, Math.max(2, e.atk * .4));
   if(e.chill) slowP(2);
   if(e.leech){ const h = Math.max(1, Math.round(dd * e.leech)); e.hp = Math.min(e.maxHp, e.hp + h); floatText(e.x, e.y - 14, "+" + h, "#ff3060"); }
 }
@@ -140,7 +162,7 @@ function drawHazards(){
       ctx.strokeStyle = `rgba(${col},${.6 + Math.sin(t * 20) * .25})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, 7); ctx.stroke();
     } else {
       const fire = h.k === "fire", a = Math.min(1, h.t) * (fire ? .45 + Math.sin(t * 18 + h.x) * .1 : .4);
-      ctx.fillStyle = fire ? `rgba(255,110,30,${a})` : `rgba(120,230,80,${a})`;
+      ctx.fillStyle = fire ? `rgba(255,110,30,${a})` : h.dust ? `rgba(180,140,230,${a})` : `rgba(120,230,80,${a})`;
       ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r, h.r * .7, 0, 0, 7); ctx.fill();
       ctx.fillStyle = fire ? `rgba(255,220,120,${a * .7})` : `rgba(190,120,240,${a * .6})`;
       ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r * .5, h.r * .35, 0, 0, 7); ctx.fill();
@@ -150,6 +172,9 @@ function drawHazards(){
 // Bombas no ar (desenhadas por cima das entidades)
 function drawHazardsAir(){
   for(const h of G.hz){
+    if(h.meteor && h.t > 0){ const u = 1 - h.t / h.T, x = h.sx + (h.x - h.sx) * u, y = h.sy + (h.y - h.sy) * u;
+      ctx.strokeStyle = "rgba(255,150,60,.55)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + (h.sx - h.x) * .12, y + (h.sy - h.y) * .12); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = "#ff5a2a"; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = "#ffe066"; ctx.fillRect(x - 1, y - 1, 2, 2); continue; }
     if(!h.bomb) continue;
     const fl = h.fl || .8, u = clamp((h.T - h.t) / fl, 0, 1);
     const x = h.sx + (h.x - h.sx) * u, y = h.sy + (h.y - h.sy) * u - Math.sin(u * Math.PI) * 34;
@@ -207,6 +232,32 @@ const MOB_AI = {
     flyMove(e, v.x * sp * dt, v.y * sp * dt); e.flip = v.x < 0;
     return [0, 0];
   },
+  besouro(e, dt, dT, T, ax, ay){ return MOB_AI.javali(e, dt, dT, T, ax, ay); },
+  aranha(e, dt, dT, T, ax, ay){ return spiderLeap(e, dt, dT, T, ax, ay); },
+  aranha_sombria(e, dt, dT, T, ax, ay){ return spiderLeap(e, dt, dT, T, ax, ay); },
+  aranha_cuspe(e, dt, dT, T, ax, ay){
+    e.shootCd -= dt; e.flip = ax < 0;
+    if(e.shootCd <= 0 && dT < 170){ e.shootCd = rand(2, 2.8); e.spitT = .25; spitWeb(e, ax, ay, 125); }
+    if(e.spitT > 0){ e.spitT -= dt; return [0, 0]; }
+    return keepRange(e, dT, ax, ay, 70, 125);
+  },
+  mariposa(e, dt, dT, T, ax, ay){
+    e.dustT -= dt;
+    if(e.dustT <= 0 && dT < 110){ e.dustT = rand(1.6, 2.4); addHz({ k: "poison", x: e.x, y: e.y + 4, r: 13, t: 4.5, dps: Math.max(2, e.atk * .45), dust: true }); G.parts.push({ x: e.x, y: e.y, vx: 0, vy: 10, life: .6, max: .6, col: "#c9a0ff", sz: 2 }); }
+    return MOB_AI.morcego(e, dt, dT, T, ax, ay);
+  },
+  casulo_ovos(e, dt, dT, T, ax, ay){
+    e.hatchCd -= dt; e.wob = dT < 90 ? Math.sin(G.t * 30) * .08 : 0;
+    if(e.hatchCd <= 0 && dT < 140){
+      e.hatchCd = rand(3, 4.2);
+      const alive = G.enemies.filter(o => o.mom === e && !o.dead).length;
+      if(alive < 3){
+        for(let k = 0; k < 10; k++){ const x = e.x + rand(-12, 12), y = e.y + rand(-6, 12); if(!blocked(x, y, 4)){ const m = spawnEnemy("aranhinha", x, y, { lv: e.lv, minion: true, elite: false }); m.mom = e; m.aggro = true; m.heard = true; burst(x, y, 8, "#ece6f4", 40); break; } }
+        tone(300, .1, "sine", .03, 300);
+      }
+    }
+    return [0, 0];
+  },
   goblin_bomb(e, dt, dT, T, ax, ay){
     e.throwCd -= dt; e.flip = ax < 0;
     if(e.throwCd <= 0 && dT < 155){
@@ -235,6 +286,30 @@ const MOB_AI = {
     return keepRange(e, dT, ax, ay, 75, 125);
   }
 };
+/* Aranhas: encolhem, marcam o chão e saltam (o "bote") */
+function spiderLeap(e, dt, dT, T, ax, ay){
+  if(e.lp){
+    e.lp.t -= dt;
+    if(e.lp.st === "prep"){ e.flip = e.lp.tx < e.x; if(e.lp.t <= 0){ e.lp.st = "jump"; e.lp.t = e.lp.T = .38; e.lp.sx = e.x; e.lp.sy = e.y; SFX.whoosh(); } return [0, 0]; }
+    const u = 1 - Math.max(0, e.lp.t) / e.lp.T, nx = e.lp.sx + (e.lp.tx - e.lp.sx) * u, ny = e.lp.sy + (e.lp.ty - e.lp.sy) * u;
+    moveEnt(e, nx - e.x, ny - e.y); e.hop = Math.sin(u * Math.PI) * 14; e.mv = true;
+    if(e.lp.t <= 0){ e.hop = 0; e.lp = null; e.leapCd = rand(2.4, 3.8); burst(e.x, e.y + 4, 8, "#8a7a9a", 50); }
+    return [0, 0];
+  }
+  e.leapCd -= dt;
+  if(e.leapCd <= 0 && dT > 30 && dT < 115){
+    const tx = T.x + rand(-4, 4), ty = T.y + rand(-4, 4);
+    e.lp = { st: "prep", t: .5, tx, ty };
+    teleHz(tx, ty, 15, .88, Math.round(e.atk * 1.3), { rgb: "200,180,255", src: e, quiet: true });
+    floatText(e.x, e.y - 16, "!", "#ff5a5a", true); SFX.hiss();
+    return [0, 0];
+  }
+  return [ax, ay];
+}
+function spitWeb(e, ax, ay, sp, dmgK = 1){
+  G.projs.push({ x: e.x, y: e.y - 4, vx: ax * sp, vy: ay * sp, r: 4, own: "e", lv: e.lv, dmg: Math.round(e.atk * dmgK), life: 1.6, k: "web", onHit: () => { stunP(.45); slowP(1.6); floatText(G.P.x, G.P.y - 26, "Preso na teia!", "#ece6f4"); } });
+  tone(700, .08, "sine", .03, -300);
+}
 function finishCast(e, T){
   if(e.cast.k === "cura"){
     for(const o of G.enemies) if(!o.dead && !o.d.dummy && dist(o, e) < 110){ const h = Math.round(o.maxHp * .35); o.hp = Math.min(o.maxHp, o.hp + h); floatText(o.x, o.y - 14, "+" + h, "#7cff9a"); burst(o.x, o.y, 10, "#7cff9a", 50); }
@@ -287,7 +362,7 @@ function onMobDeath(e){
   if(d.shatter){ floatText(e.x, e.y - 16, "Estilhaços!", "#8ad8ff", true); teleHz(e.x, e.y, 30, .9, Math.round(e.atk * 1.1), { rgb: "140,220,255" }); }
   if(d.poison) addHz({ k: "poison", x: e.x, y: e.y + 2, r: 13, t: 5, dps: Math.max(2, e.atk * .5) });
   if(e.vengeful){ floatText(e.x, e.y - 18, "Cuidado!", "#ffb52e", true); teleHz(e.x, e.y, 32, 1, Math.round(e.atk * 1.6), { rgb: "255,170,40" }); }
-  if(e.elite){ dropEquip(e.x, e.y, genItem({ lv: e.lv, minR: 1 })); floatText(e.x, e.y - 30, "Elite derrotado!", "#ffe066", true); }
+  if(e.elite){ dropEquip(e.x, e.y, genItem({ lv: e.lv, minR: 1, boost: diff().rar })); floatText(e.x, e.y - 30, "Elite derrotado!", "#ffe066", true); }
 }
 
 /* ---------- Renascimento e aparições especiais ---------- */

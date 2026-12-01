@@ -159,6 +159,7 @@ function newGame(cls, name){
   });
 }
 function playerDie(){
+  G.P.downAt = performance.now();
   achCount("deaths");
   if(twOnDeath()) return;
   G.mode = "dead"; const lost = Math.floor(G.P.gold * .2); G.P.gold -= lost;

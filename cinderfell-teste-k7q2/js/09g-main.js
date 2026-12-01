@@ -65,7 +65,7 @@ const WOBJS = [
     act: () => { addItem("insignia", 1); G.story.insigniaGot = true; SFX.item(); say([["", "No meio da lama, perto de uma armadura de couro rasgada, brilha uma insígnia amassada da guarda de Valtor. Tem um nome gravado: TAVO."]]); save(); },
     draw: () => { if(qState("nina2") === "active" && !G.story.insigniaGot) drawSparkle(INSIGNIA_AT[0] * TS, INSIGNIA_AT[1] * TS, "#c0a060"); } }
 ];
-function wobjsHere(){ return G.area ? WOBJS.concat(typeof MINA_OBJS !== "undefined" ? MINA_OBJS : []).filter(o => o.area === G.area.id) : []; }
+function wobjsHere(){ return G.area ? WOBJS.concat(typeof MINA_OBJS !== "undefined" ? MINA_OBJS : [], typeof TEIAS_OBJS !== "undefined" ? TEIAS_OBJS : [], typeof EVT_OBJS !== "undefined" ? EVT_OBJS : []).filter(o => o.area === G.area.id) : []; }
 function mainInteract(){
   const P = G.P;
   for(const o of wobjsHere()) if(o.can() && Math.hypot(P.x - o.x * TS, P.y - o.y * TS) < 22) return { k: "wobj", o: { x: o.x * TS, y: o.y * TS - 10, w: o } };
@@ -75,9 +75,11 @@ function mainInteract(){
 }
 function drawMainObjs(list){
   for(const o of wobjsHere()) if(o.draw) list.push({ y: o.y * TS + 2, f: o.draw });
+  drawTeiasObjs(list);
   if(G.area.id === "floresta" && (thornsUp() || G.burnT > 0)) list.push({ y: 0, f: drawThorns });
 }
 function mainLights(light){
+  teiasLights(light); evtLights(light);
   if(G.area.id === "campos") BEACONS.forEach((b, i) => { if((G.story.beacons || {})[i] || G.story.stage >= 2) light(b[0] * TS, b[1] * TS - 12, 40, "255,150,60", .4); });
   if(G.area.id === "floresta" && thornsUp()) for(let y = 3; y < 31; y += 4) light(THORN_X * TS + 8, y * TS, 22, "170,80,255", .18);
 }
@@ -146,6 +148,7 @@ function mainPrepCheck(){
 let mainT = 0;
 function updateMain(dt){
   if(G.burnT > 0) G.burnT -= dt;
+  updateTeias(dt);
   mainT -= dt; if(mainT > 0) return; mainT = .5;
   if(!G.story || G.mode !== "play" || !G.area) return;
   const st = G.story, A = G.area, P = G.P;
@@ -171,7 +174,7 @@ function updateMain(dt){
   }
 }
 function mainKill(e){
-  const st = G.story;
+  const st = G.story; teiasKill(e);
   if(e.scout && st.scouts > 0){
     st.scouts--;
     if(st.scouts <= 0){ addDrop(e.x, e.y, "item", "bilhete"); floatText(e.x, e.y - 20, "Um bilhete!", "#ffe066", true); setMs("a1_bilhete", "O batedor deixou cair um bilhete. Pegue e leve ao Mestre Doran."); }
@@ -183,7 +186,7 @@ function mainKill(e){
 /* ---------- Texto do objetivo ---------- */
 const MS_LV = { a1_batedores: 3, a2_rastros: 5, a2_espinhos: 5, a2_queimar: 7, a2_grukk: 8, a3_chaves: 9 };
 function recLv(txt, lv){ return txt && lv && G.P.lvl < lv ? `${txt} · ⚠️ recomendado Nv ${lv}` : txt; }
-function mainObjective(){ const t = mainObjective0(); return recLv(t, MS_LV[G.story.ms]); }
+function mainObjective(){ const tt = teiasObjective(); if(tt) return tt; const t = mainObjective0(); return recLv(t, MS_LV[G.story.ms]); }
 function mainObjective0(){
   const st = G.story, m = st.ms, f = frag();
   switch(m){
@@ -216,6 +219,7 @@ function mainObjective0(){
 /* ---------- Marcas "!" nos NPCs ---------- */
 function mainMark(n){
   const st = G.story, m = st.ms, id = n.id;
+  if(teiasMark(n)) return "!";
   const who = {
     a1_doran: ["doran"], a1_tomas: ["tomas", "rui"], a1_bilhete: count("bilhete") ? ["doran"] : [], a1_lia: ["lia"], a1_avisar: ["doran"],
     a1_preparar: !st.pelts && count("pele") >= 4 ? ["gorim"] : [], a1_pronto: ["doran"], a2_lia: ["lia"],
@@ -231,6 +235,7 @@ function mainMark(n){
    Devolve true quando a conversa foi tratada aqui. */
 function mainTalk(n){
   const st = G.story, m = st.ms, nm = n.name, P = G.P;
+  if(teiasTalk(n)) return true;
   switch(n.id){
     case "doran": {
       if(st.stage === 1 && st.slimes >= 5 && !m) st.ms = "a1_doran";
@@ -414,6 +419,7 @@ function keysCheck(){
 /* Pontos no minimapa */
 function mainMiniDots(dot, u){
   const st = G.story, A = G.area, m = st.ms;
+  teiasDots(dot, u); evtDots(dot, u);
   if(A.id === "campos"){
     if(m === "a1_preparar") BEACONS.forEach((b, i) => { if(!(st.beacons || {})[i]) dot(b[0] * TS, b[1] * TS, 1.6 * u, "#ff9a3c"); });
     if(st.minaOpen) dot(37 * TS, 27 * TS, 1.5 * u, "#7df9ff");

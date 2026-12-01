@@ -39,6 +39,12 @@ const ITEMS = {
   insignia: { n: "Insígnia Amassada", t: "chave", p: 0, ic: ["medal", "#c0a060"], d: "Insígnia da guarda de Valtor. Tem um nome gravado: TAVO." },
   martelo: { n: "Martelo de Hald", t: "chave", p: 0, ic: ["mat", "#9aa3b0"], d: "O martelo do mestre ferreiro Hald, perdido na mina há vinte anos." },
   cristal: { n: "Cristal da Mina", t: "mat", p: 20, ic: ["mat", "#8ad8ff"], d: "Brilha sozinho no escuro. Ferreiros e magos pagam bem." },
+  seda: { n: "Seda de Aranha", t: "mat", p: 22, ic: ["mat", "#ece6f4"], d: "Fios grossos e brilhantes. Tecelões pagam bem." },
+  quitina: { n: "Quitina", t: "mat", p: 28, ic: ["mat", "#3a5a6a"], d: "Pedaço de carapaça de besouro. Dura como aço." },
+  po_mariposa: { n: "Pó de Mariposa", t: "mat", p: 24, ic: ["potion", "#b0a0d0"], d: "Brilha no escuro. Não respire perto." },
+  fio_prata: { n: "Fio de Prata", t: "chave", p: 0, ic: ["mat", "#dfe8ff"], d: "Um fio do Véu de Prata, tecido pela Dama Vésper. Ainda está morno, como se lembrasse de alguém." },
+  chave_seda: { n: "Chave do Selo: Seda", t: "chave", p: 0, ic: ["medal", "#dfe8ff"], d: "A segunda Chave do Selo de Malgrath, tecida em prata. Vésper guardou-a por cem anos sem saber o que era." },
+  brasa_eterna: { n: "Brasa Eterna", t: "mat", p: 90, ic: ["orb", "#ff7a2e"], d: "Caiu do Arauto das Cinzas. Nunca esfria. Vale muito para o Bento." },
   medalhao: { n: "Medalhão Sombrio", t: "chave", p: 0, ic: ["medal", "#6a32a0"], d: "Tem o selo de Malgrath. Pulsa com uma energia fria." }
 };
 const ICON_URL = {};
@@ -93,6 +99,30 @@ const EN = {
     desc: "O coração vivo da Mina Abandonada, guardião da terceira Chave Rúnica. Faz chover estilhaços, ergue espinhos de cristal em linha e, ferido, chama golens de cristal.", sfx: "grunt" },
   guardiao:   { n: "Guardião de Aldor", spr: "guardian", hp: 4200, atk: 21, def: 6, spd: 24, r: 12, xp: 300, gold: [220, 280], aggro: 500, col: "#7d8290", boss: true, scale: 2.4, lvl: 10, drops: [],
     desc: "Colosso de pedra que protege a Pedra-Oráculo há séculos. Na metade da luta, ergue um escudo ligado a dois Pilares Rúnicos: destrua os pilares para quebrá-lo.", sfx: "grunt" },
+  // ----- Capítulo 2: Bosque das Teias e Ninho da Rainha -----
+  aranha:     { n: "Aranha da Teia", spr: "spider", hp: 58, atk: 15, def: 2, spd: 54, r: 6, xp: 34, gold: [8, 15], aggro: 120, col: "#4a3a52", lvl: 12, eqc: .16, drops: [["seda", .45], ["pocao_g", .06]], fast: true, leap: true,
+    desc: "Fica parada esperando, depois dá um BOTE: um salto longo direto em você. Quando ela se encolher, saia do lugar!", sfx: "hiss" },
+  aranhinha:  { n: "Aranhinha", spr: "spiderS", hp: 18, atk: 7, def: 0, spd: 70, r: 4, xp: 6, gold: [0, 2], aggro: 150, col: "#5a4a62", lvl: 12, eqc: 0, drops: [["seda", .1]], scale: .6, noElite: true, fast: true,
+    desc: "Saem dos sacos de ovos aos montes. Fracas, mas muito rápidas.", sfx: "hiss" },
+  aranha_cuspe:{ n: "Aranha Cuspideira", spr: "spiderC", hp: 46, atk: 14, def: 1, spd: 34, r: 6, xp: 38, gold: [9, 16], aggro: 150, col: "#7a8a3a", lvl: 13, eqc: .16, drops: [["seda", .4], ["eter", .1]], ranged: true,
+    desc: "Cospe teia de longe. Se a teia acertar, você fica preso no lugar por um instante. Chegue perto rápido!", sfx: "hiss" },
+  besouro:    { n: "Besouro Couraçado", spr: "beetle", hp: 120, atk: 18, def: 9, spd: 26, r: 7, xp: 44, gold: [10, 18], aggro: 100, col: "#3a5a6a", lvl: 13, eqc: .2, drops: [["quitina", .45], ["pocao_g", .08]], scale: 1.15, heavy: true, charge: true, armor: .25,
+    desc: "A carapaça segura 25% do dano. Abaixa a cabeça e investe em linha reta: desvie e ele fica tonto ao bater.", sfx: "grunt" },
+  mariposa:   { n: "Mariposa Venenosa", spr: "moth", hp: 40, atk: 13, def: 0, spd: 46, r: 6, xp: 36, gold: [7, 14], aggro: 140, col: "#b0a0d0", lvl: 14, eqc: .15, drops: [["po_mariposa", .4], ["eter", .12]], fly: true, dust: true,
+    desc: "Voa em círculos e solta um pó venenoso que fica no ar. Não ande pelas nuvens roxas!", sfx: "screech" },
+  casulo_ovos:{ n: "Saco de Ovos", spr: "eggsac", hp: 70, atk: 0, def: 2, spd: 0, r: 7, xp: 18, gold: [2, 6], aggro: 70, col: "#e8e0f0", lvl: 12, eqc: 0, drops: [["seda", .6]], still: true, noElite: true, hatch: true,
+    desc: "Treme quando alguém chega perto... e solta aranhinhas sem parar. Destrua primeiro!", sfx: "squish" },
+  aranha_sombria:{ n: "Aranha Sombria", spr: "spiderD", hp: 80, atk: 19, def: 3, spd: 58, r: 6, xp: 52, gold: [12, 20], aggro: 130, col: "#2a1838", lvl: 15, eqc: .2, drops: [["seda", .5], ["pele_sombria", .25]], fast: true, leap: true, ghost: true, shade: true,
+    desc: "Some nas sombras e reaparece do seu lado. Só aparece no fundo do Ninho.", sfx: "hiss" },
+  kharrak:    { n: "Kharrak, o Besouro de Ferro", spr: "beetleK", hp: 6500, atk: 30, def: 9, spd: 30, r: 13, xp: 520, gold: [300, 360], aggro: 500, col: "#5a7a8a", boss: true, scale: 2.4, lvl: 14, drops: [],
+    desc: "Guarda a entrada do Ninho da Rainha. Investe como um aríete, se enterra e brota debaixo de você. Na carapaça, quase nada entra: espere ele se abrir.", sfx: "roar" },
+  vesper:     { n: "Vésper, a Rainha das Teias", spr: "queen", hp: 11000, atk: 36, def: 8, spd: 40, r: 14, xp: 760, gold: [380, 460], aggro: 500, col: "#c8c0e0", boss: true, scale: 2.7, lvl: 16, drops: [],
+    desc: "Já foi a Tecelã de Valtor. Cospe teias, salta de longe, sobe ao teto e cai em cima de você. Os sacos de ovos dela não param de chocar.", sfx: "roar" },
+  // ----- Evento: Arauto das Cinzas -----
+  arauto:     { n: "Ignar, o Arauto das Cinzas", spr: "herald", hp: 760, atk: 12, def: 2, spd: 40, r: 12, xp: 120, gold: [120, 180], aggro: 500, col: "#ff7a2e", boss: true, scale: 2.4, lvl: 1, drops: [], event: true,
+    desc: "Desce do céu em um meteoro às 12h e às 20h (horário de Brasília). Fica mais forte junto com você. Chuva de meteoros, anel de fogo e brasas vivas.", sfx: "roar" },
+  brasinha:   { n: "Brasa Viva", spr: "ember", hp: 30, atk: 10, def: 0, spd: 52, r: 5, xp: 10, gold: [1, 4], aggro: 200, col: "#ff9a3c", lvl: 1, eqc: 0, drops: [], fly: true, noElite: true, burnTouch: true,
+    desc: "Pedaços vivos do Arauto. Queimam quando encostam.", sfx: "screech" },
   grukk:      { n: "Grukk, o Líder Goblin", spr: "grukk", hp: 2000, atk: 17, def: 4, spd: 36, r: 11, xp: 180, gold: [180, 220], aggro: 500, col: "#5d8a3a", boss: true, scale: 2, lvl: 9, drops: [],
     desc: "Chefe dos goblins da Floresta Sombria. Luta em 3 fases: fica mais furioso, joga machados e faz o chão tremer.", sfx: "roar" }
 };

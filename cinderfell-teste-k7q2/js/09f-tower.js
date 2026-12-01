@@ -176,7 +176,7 @@ function twOnDeath(){
   if(!inTower() || !G.tw) return false;
   const tw = G.tw, best = twData().best;
   G.tw = null; G.boss = null; $("bossbar").classList.add("hidden");
-  G.mode = "dead"; SFX.hurt(); tone(200, .8, "sawtooth", .08, -150, .2); vibrate(250); music.play(null);
+  G.mode = "dead"; G.P.downAt = performance.now(); SFX.hurt(); tone(200, .8, "sawtooth", .08, -150, .2); vibrate(250); music.play(null);
   save();
   setTimeout(() => showScreen(`<div class="cut"><h1 style="color:#ffb52e">A torre venceu desta vez...</h1><p>Você caiu no andar ${tw.floor} e o portal o levou de volta à vila.<br>Andares vencidos nesta subida: ${tw.gained} · Recorde: andar ${best}.<br><span class="muted">Na torre você não perde ouro.</span></p></div><div class="menu"><button class="btn" data-act="wake">Levantar</button></div>`,
     ev => { if(!ev.target.closest("[data-act]")) return; SFX.click(); const s = stats(); G.P.hp = s.maxHp; G.P.mp = s.maxMp; enterPlay(); loadArea("vila", TOWER_DOOR.x * TS, (TOWER_DOOR.y + 1.2) * TS); }), 700);

@@ -2,7 +2,7 @@
 /* =========================================================
    MAPAS
    ========================================================= */
-const SOLID = new Set(["T", "t", "o", "R", "W", "D", "F", "~", "w", "B", "K", "X", "H", "L", "S", "M", "O", "#", "j", "C", "Q", "V"]);
+const SOLID = new Set(["T", "t", "o", "R", "W", "D", "F", "~", "w", "B", "K", "X", "H", "L", "S", "M", "O", "#", "j", "C", "Q", "V", "N", "Y", "J"]);
 function grid(w, h, ch){ return Array.from({ length: h }, () => Array(w).fill(ch)); }
 function rect(m, x, y, w, h, ch){ for(let j = y; j < y + h; j++) for(let i = x; i < x + w; i++) if(m[j] && m[j][i] !== undefined) m[j][i] = ch; }
 function border(m, ch, th){ const h = m.length, w = m[0].length; for(let j = 0; j < h; j++) for(let i = 0; i < w; i++) if(i < th || j < th || i >= w - th || j >= h - th) m[j][i] = ch; }
@@ -38,6 +38,16 @@ function drawTile(b, ch, tx, ty, R){
       const below = ty + 1 < b.__map.length && !SOLID.has(b.__map[ty + 1][tx]);
       if(below){ px(0, 12, "#1a1424", 16, 4); px(0, 11, "#5a5262", 16, 1); }
       if(ch === "j"){ px(7, 6, "#4a2e16", 2, 6); px(5, 5, "#2a2a30", 6, 2); px(6, 2, "#ff9a3c", 4, 3); px(7, 1, "#ffe066", 2, 2); }
+      break;
+    }
+    case "n": { G2(); b.strokeStyle = "rgba(236,230,244,.32)"; b.lineWidth = .6; const cx = X + 3 + R() * 10, cy = Y + 3 + R() * 10; b.beginPath(); for(let i = 0; i < 6; i++){ const a = i / 6 * 6.283 + R() * .3; b.moveTo(cx, cy); b.lineTo(cx + Math.cos(a) * 9, cy + Math.sin(a) * 9); } b.stroke(); b.beginPath(); b.arc(cx, cy, 3, 0, 7); b.arc(cx, cy, 6, 0, 7); b.stroke(); break; }
+    case "N": { G2(); b.fillStyle = "rgba(0,0,0,.3)"; b.beginPath(); b.ellipse(X + 8, Y + 14, 7, 2.5, 0, 0, 7); b.fill(); disk(8, 8, 7, "#9a92aa"); disk(8, 7.5, 6, "#d8d2e4"); disk(6.5, 6, 3, "#f2eef8"); b.strokeStyle = "rgba(90,80,110,.6)"; b.lineWidth = .6; b.beginPath(); for(let i = 0; i < 5; i++){ b.moveTo(X + 2 + i * 3, Y + 3); b.quadraticCurveTo(X + 8, Y + 9, X + 14 - i * 3, Y + 14); } b.stroke(); if(R() < .4){ px(9, 9, "#3a2e42", 2, 3); px(9, 8, "#c0392b"); } break; }
+    case "v": { px(0, 0, "#2a2232", 16, 16); for(let i = 0; i < 6; i++) px(Math.floor(R() * 15), Math.floor(R() * 15), R() < .5 ? "#352c3e" : "#221a28", 2, 1); if(R() < .35){ b.strokeStyle = "rgba(230,224,240,.22)"; b.lineWidth = .6; b.beginPath(); b.moveTo(X, Y + R() * 16); b.quadraticCurveTo(X + 8, Y + 8, X + 16, Y + R() * 16); b.stroke(); } if(R() < .05){ px(5, 9, "#e8e0d0", 4, 1); px(6, 8, "#e8e0d0", 1, 3); } break; }
+    case "Y": case "J": {
+      px(0, 0, "#1e1626", 16, 16); for(let i = 0; i < 5; i++){ const a = Math.floor(R() * 12), c2 = Math.floor(R() * 12); px(a, c2, "#2c2236", 4, 3); px(a, c2, "#3a2e46", 4, 1); }
+      const below = ty + 1 < b.__map.length && !SOLID.has(b.__map[ty + 1][tx]);
+      if(below){ px(0, 12, "#0e0a14", 16, 4); px(0, 11, "#4a3e58", 16, 1); b.fillStyle = "rgba(236,230,244,.35)"; for(let i = 0; i < 3; i++){ const x0 = X + 2 + Math.floor(R() * 12); b.beginPath(); b.moveTo(x0 - 3, Y + 11); b.quadraticCurveTo(x0, Y + 16 + R() * 4, x0 + 3, Y + 11); b.fill(); } }
+      if(ch === "J"){ px(7, 6, "#4a2e16", 2, 6); px(5, 5, "#2a2a30", 6, 2); px(6, 2, "#b48aff", 4, 3); px(7, 1, "#e6d0ff", 2, 2); }
       break;
     }
     case "C": { G2(); px(0, 0, "#3a3242", 16, 16); for(let i = 0; i < 4; i++) px(Math.floor(R() * 12), Math.floor(R() * 12), "#4a4252", 4, 3); px(0, 13, "#2f6b34", 16, 3); px(Math.floor(R() * 10), 12, "#3c7d3e", 4, 2); break; }
@@ -86,7 +96,8 @@ function buildBg(A){
     else if(ch === "~") A.water.push({ x: x * TS, y: y * TS, h: Math.floor(R() * 97) });
     else if(ch === "L") A.lamps.push({ x: x * TS + 8, y: y * TS + 3 });
     else if(ch === "j") A.lamps.push({ x: x * TS + 8, y: y * TS + 3, small: true });
-    else if((ch === "." || ch === "," || ch === "g") && R() < (A.dark ? .2 : .32)) A.tufts[R() < .5 ? 0 : 1].push({ x: x * TS + 2 + Math.floor(R() * 12), y: y * TS + 4 + Math.floor(R() * 9), ph: R() * 6 });
+    else if(ch === "J") A.lamps.push({ x: x * TS + 8, y: y * TS + 3, small: true, col: "180,140,255" });
+    else if((ch === "." || ch === "," || ch === "g" || ch === "n") && R() < (A.dark ? .2 : .32)) A.tufts[R() < .5 ? 0 : 1].push({ x: x * TS + 2 + Math.floor(R() * 12), y: y * TS + 4 + Math.floor(R() * 9), ph: R() * 6 });
   }
   for(const h of A.houses || []) drawHouse(b, h, R, A);
   A.tuftCol = A.dark ? ["#3c7d3e", "#24572a"] : ["#74bd58", "#3c8a30"];
@@ -227,6 +238,7 @@ function makeAreas(){
     // caminho ao norte: Ruínas de Aldor
     rect(m, 19, 0, 2, 2, "="); carveTo(m, 19, 2, 14, "="); carveTo(m, 20, 2, 14, "=");
     rect(m, 1, 26, 2, 2, ".");
+    rect(m, 5, 4, 8, 6, ".");                                        // Cratera das Cinzas (evento)
     AREAS.campos = {
       id: "campos", name: "Campos do Leste", w, h, map: m, seed: 21, dark: false, music: "campos", lv: [1, 4],
       exits: [
@@ -271,9 +283,12 @@ function makeAreas(){
     rect(m, cage.x - 1, cage.y - 1, 3, 4, "g");
     // entrada da Toca dos Goblins (norte)
     rect(m, 8, 0, 4, 3, "C"); rect(m, 9, 1, 2, 2, "c"); rect(m, 9, 3, 2, 1, "g"); carveTo(m, 9, 4, 16, "g"); carveTo(m, 10, 4, 16, "g");
+    // trilha ao sul: Bosque das Teias (Capítulo 2)
+    rect(m, 24, 29, 2, 5, "g"); carveTo(m, 24, 29, 18, "g"); carveTo(m, 25, 29, 18, "g");
     AREAS.floresta = {
       id: "floresta", name: "Floresta Sombria", w, h, map: m, seed: 33, dark: true, music: "floresta", lv: [5, 8], boss: "grukk",
-      exits: [{ x: 0, y: 16, w: 1, h: 2, to: "campos", sx: 38, sy: 15 }, { x: 9, y: 1, w: 2, h: 1, to: "toca", sx: 6, sy: 27.2 }],
+      exits: [{ x: 0, y: 16, w: 1, h: 2, to: "campos", sx: 38, sy: 15 }, { x: 9, y: 1, w: 2, h: 1, to: "toca", sx: 6, sy: 27.2 },
+        { x: 24, y: 33, w: 2, h: 1, to: "teias", sx: 24.9, sy: 1.8, cond: () => teiasOpen(), msg: "Teias grossas como cordas fecham a trilha para o sul. Do outro lado, algo enorme se mexe no escuro...", backY: -1 }],
       npcs: [],
       chests: [{ id: "f1", x: 6, y: 5, gold: 50, item: "pocao_g", q: 1 }, { id: "f2", x: 20, y: 29, gold: 60, item: "eter", q: 2 }, { id: "f3", x: 27, y: 6, gold: 40, item: "@arma2", q: 1 }],
       enemies: [["slime", 2, [4, 3, 10, 28]], ["slime_ven", 2, [4, 3, 14, 28]], ["morcego", 4, [6, 3, 26, 28]], ["lobo", 4, [6, 3, 26, 28]], ["goblin", 5, [12, 3, 20, 28]], ["goblin_arq", 3, [14, 3, 18, 28]], ["goblin_bomb", 2, [16, 3, 16, 28]], ["xama", 2, [18, 3, 14, 28]]],
@@ -347,6 +362,61 @@ function makeAreas(){
       enemies: [["morcego", 3, [2, 22, 8, 5]], ["esqueleto", 2, [3, 22, 7, 4]], ["golem_cristal", 2, [15, 20, 11, 7]], ["fogo_fatuo", 2, [15, 20, 11, 7]], ["esqueleto", 2, [3, 5, 5, 7]], ["golem_cristal", 1, [3, 5, 5, 7]]]
     };
   }
+  // ---------- BOSQUE DAS TEIAS (Capítulo 2) ----------
+  {
+    const R = mulberry32(41), w = 48, h = 36, m = grid(w, h, "g");
+    border(m, "t", 1); ring(m, R, "t", .6);
+    // trilha sinuosa: entrada (norte) → clareira do Kharrak (sudeste)
+    let x = 24, y = 0;
+    const step = (tx, ty) => { while(x !== tx || y !== ty){ rect(m, x, y, 2, 2, "n"); if(x !== tx && (y === ty || R() < .5)) x += Math.sign(tx - x); else y += Math.sign(ty - y); } };
+    step(24, 6); step(14, 12); step(18, 20); step(30, 22); step(36, 26); step(38, 33); rect(m, 38, 33, 2, 3, "n");
+    const inArena = (i, j) => { const dx = (i - 38.5) / 7, dy = (j - 27.5) / 5; return dx * dx + dy * dy < 1; };
+    for(let j = 2; j < h - 1; j++) for(let i = 2; i < w - 2; i++) if(inArena(i, j)) m[j][i] = R() < .5 ? "n" : "g";
+    rect(m, 20, 2, 10, 5, "g");                                         // acampamento da Mirela
+    const clear = [[8, 10], [40, 9], [12, 27], [6, 18], [30, 16], [22, 30], [44, 20]];
+    const ok = (i, j) => m[j][i] === "g" && !near(m, i, j, 1, c => c === "n") && !inArena(i, j) && !clear.some(([cx, cy]) => Math.abs(cx - i) <= 2 && Math.abs(cy - j) <= 2) && !(i >= 19 && i <= 30 && j <= 7);
+    scatter(m, R, "t", 200, ok); scatter(m, R, "N", 45, ok); scatter(m, R, "o", 10, ok);
+    scatter(m, R, "n", 70, (i, j) => m[j][i] === "g");
+    for(const [cx, cy] of clear){ rect(m, cx - 1, cy - 1, 3, 3, "n"); }
+    // trilhas até os casulos e teares
+    for(const [cx, cy] of clear){ let yy = cy, xx = cx; for(let k = 0; k < 40; k++){ const tgt = [[24, 6], [14, 12], [18, 20], [30, 22], [36, 26]].reduce((a, b) => Math.hypot(b[0] - cx, b[1] - cy) < Math.hypot(a[0] - cx, a[1] - cy) ? b : a); if(xx === tgt[0] && yy === tgt[1]) break; if(xx !== tgt[0]) xx += Math.sign(tgt[0] - xx); else yy += Math.sign(tgt[1] - yy); if(SOLID.has(m[yy][xx])) m[yy][xx] = "g"; } }
+    rect(m, 24, 0, 2, 3, "n");
+    AREAS.teias = {
+      id: "teias", name: "Bosque das Teias", w, h, map: m, seed: 41, dark: true, music: "floresta", lv: [12, 15], webs: true,
+      exits: [{ x: 24, y: 0, w: 2, h: 1, to: "floresta", sx: 24.9, sy: 31.4 },
+        { x: 38, y: 35, w: 2, h: 1, to: "ninho", sx: 22.4, sy: 33.2, cond: () => !!G.story.kharrakDead, msg: "A entrada do Ninho está coberta por uma carapaça enorme... Alguma coisa vive aqui na frente.", backY: -1 }],
+      npcs: [
+        { id: "mirela", name: "Mirela, a Caçadora", spr: "mirela", sch: [[0, 24, 26.5, 4.2]], knock: "none" },
+        { id: "davi", name: "Davi", spr: "davi", sch: [[0, 24, 22.5, 4.6]], knock: "none", req: () => !!(G.story.c2 && G.story.c2.davi) }
+      ],
+      runes: [{ id: "r_teias", x: 21.5, y: 3.2, name: "Acampamento da Mirela" }],
+      chests: [{ id: "te1", x: 44, y: 20, gold: 140, item: "pocao_g", q: 3 }, { id: "te2", x: 3, y: 31, gold: 160, item: "orbe", q: 2 }],
+      enemies: [["aranha", 4, [4, 6, 18, 14]], ["aranha", 3, [26, 8, 18, 14]], ["aranha_cuspe", 2, [6, 14, 16, 12]], ["aranha_cuspe", 2, [26, 12, 16, 10]], ["besouro", 2, [8, 22, 20, 10]], ["besouro", 1, [30, 10, 12, 8]], ["casulo_ovos", 2, [4, 20, 14, 12]], ["casulo_ovos", 2, [28, 8, 14, 12]], ["mariposa", 2, [10, 8, 28, 20]]],
+      special: [["mariposa", 3, [6, 6, 36, 24], "night"]],
+      arena: { x: 38.5, y: 27.5 }
+    };
+  }
+  // ---------- NINHO DA RAINHA (masmorra do Capítulo 2) ----------
+  {
+    const w = 44, h = 36, m = grid(w, h, "Y");
+    rect(m, 18, 28, 9, 6, "v"); rect(m, 21, 34, 3, 2, "v");          // A: entrada
+    rect(m, 21, 23, 3, 5, "v");                                        // corredor
+    rect(m, 12, 15, 21, 8, "v");                                       // B: galeria dos ovos
+    rect(m, 7, 18, 5, 2, "v"); rect(m, 2, 13, 5, 11, "v");             // C: câmara oeste
+    rect(m, 33, 18, 4, 2, "v"); rect(m, 37, 12, 5, 12, "v");           // D: câmara leste
+    rect(m, 21, 12, 3, 3, "v");                                        // corredor norte
+    rect(m, 9, 1, 27, 11, "v");                                        // E: trono de seda
+    for(const [x, y] of [[16, 18], [28, 18], [22, 20], [14, 5], [30, 5], [14, 9], [30, 9], [4, 17], [39, 16]]) m[y][x] = "Y";
+    for(const [x, y] of [[17, 27], [27, 27], [11, 14], [33, 14], [8, 0], [16, 0], [28, 0], [36, 0], [1, 12], [6, 12], [36, 11], [42, 11], [20, 22], [24, 22]]) if(m[y] && m[y][x] === "Y") m[y][x] = "J";
+    AREAS.ninho = {
+      id: "ninho", name: "Ninho da Rainha", w, h, map: m, seed: 88, dark: true, indoor: true, music: "masmorra", lv: [14, 16], noRespawn: true, nest: true,
+      exits: [{ x: 21, y: 35, w: 3, h: 1, to: "teias", sx: 38.9, sy: 33.2 }],
+      npcs: [], chests: [{ id: "ni1", x: 3, y: 14, gold: 180, item: "orbe", q: 3 }, { id: "ni2", x: 40, y: 13, gold: 200, item: "pocao_g", q: 3 }],
+      enemies: [["aranha", 2, [19, 28, 7, 4]], ["casulo_ovos", 1, [19, 28, 7, 3]], ["aranha_cuspe", 2, [13, 15, 19, 7]], ["aranha", 2, [13, 15, 19, 7]], ["casulo_ovos", 2, [13, 16, 19, 6]], ["mariposa", 1, [13, 15, 19, 7]], ["aranha_sombria", 2, [2, 14, 4, 9]], ["aranha_sombria", 1, [37, 13, 4, 10]], ["besouro", 1, [37, 13, 4, 10]]],
+      sticky: [[20, 30, 1.4], [25, 31, 1.2], [22, 25, 1.1], [15, 17, 1.5], [26, 19, 1.4], [19, 21, 1.2], [31, 16, 1.2], [9, 19, 1], [34, 19, 1], [22.5, 13, 1.1]],
+      throne: { x: 22.5, y: 2.8 }
+    };
+  }
   // ---------- TORRE DOS DESAFIOS (andares sem fim) ----------
   {
     const w = 26, h = 19, m = grid(w, h, "#");
@@ -362,12 +432,12 @@ function makeAreas(){
   }
   // o chão das Pedras Rúnicas e dos lugares onde os NPCs ficam precisa estar livre
   for(const k in AREAS) for(const n of AREAS[k].npcs) for(const s of n.sch || []){ const row = AREAS[k].map[Math.floor(s[3])], i = Math.floor(s[2]); if(row && SOLID.has(row[i]) && !"RWD".includes(row[i])) row[i] = AREAS[k].dark ? "g" : "."; }
-  for(const k in AREAS) for(const c of AREAS[k].chests || []){ const row = AREAS[k].map[c.y]; if(row && SOLID.has(row[c.x])) row[c.x] = AREAS[k].dark ? (k === "toca" || k === "mina" ? ":" : "g") : "."; }
+  for(const k in AREAS) for(const c of AREAS[k].chests || []){ const row = AREAS[k].map[c.y]; if(row && SOLID.has(row[c.x])) row[c.x] = AREAS[k].dark ? (k === "toca" || k === "mina" ? ":" : k === "ninho" ? "v" : "g") : "."; }
   for(const k in AREAS) for(const [hx, hy] of AREAS[k].herbs || []){ const row = AREAS[k].map[Math.floor(hy)], i = Math.floor(hx); if(row && SOLID.has(row[i])) row[i] = "."; }
   for(const k in AREAS) for(const r of AREAS[k].runes || []){ const tx = Math.floor(r.x), ty = Math.floor(r.y), fl = AREAS[k].dark ? "g" : "."; for(let j = ty - 1; j <= ty + 1; j++) for(let i = tx - 1; i <= tx + 1; i++){ const row = AREAS[k].map[j]; if(row && SOLID.has(row[i]) && !"RWD".includes(row[i])) row[i] = fl; } }
   for(let j = 6; j <= 9; j++) for(let i = 2; i <= 5; i++) if(AREAS.vila.map[j][i] !== "=") AREAS.vila.map[j][i] = ".";
   for(let j = 19; j <= 23; j++) for(let i = 32; i <= 37; i++) if(AREAS.campos.map[j] && SOLID.has(AREAS.campos.map[j][i])) AREAS.campos.map[j][i] = ".";
-  for(const k in MAIN_SPOTS) for(const [sx, sy] of MAIN_SPOTS[k]){ const A = AREAS[k]; if(!A) continue; const fl = k === "mina" ? ":" : A.dark ? "g" : "."; for(let j = Math.floor(sy) - 1; j <= Math.floor(sy); j++){ const row = A.map[j], i = Math.floor(sx); if(row && SOLID.has(row[i]) && !"RWD".includes(row[i]) && j > 0 && j < A.h - 1) row[i] = fl; } }
+  for(const k in MAIN_SPOTS) for(const [sx, sy] of MAIN_SPOTS[k]){ const A = AREAS[k]; if(!A) continue; const fl = k === "mina" ? ":" : k === "ninho" ? "v" : A.dark ? "g" : "."; for(let j = Math.floor(sy) - 1; j <= Math.floor(sy); j++){ const row = A.map[j], i = Math.floor(sx); if(row && SOLID.has(row[i]) && !"RWD".includes(row[i]) && j > 0 && j < A.h - 1) row[i] = fl; } }
   for(const k in AREAS) AREAS[k].bg = buildBg(AREAS[k]);
   return AREAS;
 }

@@ -74,7 +74,7 @@ function killEnemy(e){
   e.dead = true; const d = e.d;
   G.fx.push({ k: "die", spr: d.spr, x: e.x, y: e.y + e.r + 1, flip: e.flip, sc: e.sc || 1, life: .45, max: .45 });
   G.hitStop = Math.max(G.hitStop || 0, e.boss ? .25 : .035);
-  burst(e.x, e.y, 16, d.col, 90); SFX.kill();
+  burst(e.x, e.y, 16, d.col, 90); SFX.kill(); deathFx(e); if(e.boss) G.P.winT = 1.6;
   if(e.boss) vibrate(350); else haptic(e.elite ? "medium" : "light");
   const xf = e.boss ? 1 : xpFactor(e.lv), xp = Math.max(1, Math.round(e.xp * xf * vipXpMult()));
   gainXp(xp); gainPetXp(xp);
@@ -82,8 +82,9 @@ function killEnemy(e){
   if(xf <= .4 && !G.story.xpTip){ G.story.xpTip = true; G.timers.push({ t: .8, fn: () => toast("Monstros bem mais fracos que você dão pouca XP. Procure áreas do seu nível!") }); }
   const s = stats(), luck = 1 + s.luck / 100, n0 = G.drops.length;
   addDrop(e.x, e.y, "gold", Math.round(randi(d.gold[0], d.gold[1]) * luck * (e.goldK || 1) * vipGoldMult()));
-  for(const [id, ch] of d.drops) if(Math.random() < ch * luck) addDrop(e.x, e.y, "item", id);
-  if(!e.boss && Math.random() < (d.eqc || 0) * luck) dropEquip(e.x, e.y, genItem({ lv: e.lv + randi(-1, 1) }));
+  const D = diff();
+  for(const [id, ch] of d.drops) if(Math.random() < Math.min(1, ch * luck * (1 + (D.loot - 1) * .5))) addDrop(e.x, e.y, "item", id);
+  if(!e.boss && Math.random() < (d.eqc || 0) * luck * D.loot) dropEquip(e.x, e.y, genItem({ lv: e.lv + randi(-1, 1), boost: D.rar }));
   if(s.autoloot) for(let i = n0; i < G.drops.length; i++) G.drops[i].auto = true;
   const st = G.story;
   if(e.type === "slime" && st.stage === 1 && !st.ms && st.slimes < 5){
@@ -93,6 +94,7 @@ function killEnemy(e){
   }
   questKill(e); mainKill(e); if(typeof minaKill === "function") minaKill(e);
   achCount("kills"); if(e.elite) achCount("elites"); twKill(e);
+  if(e.boss && diff() === DIFFS.pesadelo) achCount("nightmareBoss");
   if(e.boss){ const bk = "boss_" + e.type; if(!G.story[bk]){ G.story[bk] = true; G.timers.push({ t: 2, fn: () => addBrasas(20, `primeira vitória contra ${d.n.split(",")[0]}`) }); } }
   if(e.boss) onBossDefeated(e); else onMobDeath(e);
   if(e.boss) bestKill(e.type);
@@ -105,8 +107,17 @@ function dropEquip(x, y, it){
   const d = addDrop(x, y, "eq", it);
   if(it.r === 2) tone(1047, .25, "sine", .06, 0, .05, .5);
   if(it.r === 3){ [784, 988, 1175].forEach((f, i) => tone(f, .35, "triangle", .06, 0, i * .07, .6)); }
-  if(it.r === 4){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .4, "triangle", .07, 0, i * .08, .7)); G.shake = Math.max(G.shake, 3); haptic("success"); achCount("legend"); toast("♛ Um item LENDÁRIO caiu!"); }
+  if(it.r === 4){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .4, "triangle", .07, 0, i * .08, .7)); G.shake = Math.max(G.shake, 3); haptic("success"); achCount("legend"); toast(it.uq ? `✨ ${UNIQ[it.uq].n}!` : "♛ Um item LENDÁRIO caiu!"); }
+  if(it.r >= 3 || it.uq) rareMoment(x, y, it);
   return d;
+}
+/* Momento do item raro: câmera lenta, feixe de luz do céu e anel de brilho.
+   Épico: só o feixe. Lendário e únicos: feixe maior + câmera lenta. */
+function rareMoment(x, y, it){
+  const big = it.r >= 4 || !!it.uq, R = RAR[it.r];
+  G.rareFx = G.rareFx || [];
+  G.rareFx.push({ x, y, t: 0, T: big ? 2.4 : 1.4, big, col: R.beam || "255,255,255" });
+  if(big){ G.slowT = Math.max(G.slowT || 0, .9); G.hitStop = 0; setTimeout(() => { tone(1568, .6, "sine", .05, 0, 0, .8); tone(2093, .8, "sine", .03, 0, .12, .9); }, 120); }
 }
 
 function gainXp(n){
@@ -127,10 +138,10 @@ function hurtPlayer(n, src){
   const P = G.P;
   if(P.inv > 0 || G.mode !== "play") return 0;
   const s = stats();
-  if(Math.random() * 100 < s.dodge){ P.inv = .35; floatText(P.x, P.y - 16, "Esquivou!", "#9ad0ff"); tone(900, .08, "sine", .04, 400); return 0; }
+  if(Math.random() * 100 < s.dodge){ P.inv = .35; P.rollT = .3; floatText(P.x, P.y - 16, "Esquivou!", "#9ad0ff"); tone(900, .08, "sine", .04, 400); return 0; }
   let d = Math.max(1, Math.round(n * rand(.9, 1.1) * defMult(s.def) * s.taken * gapIn(src && (src.lv || (src.src && src.src.lv)))));
   if(P.buffs && P.buffs.arcane > 0 && P.mp > 0){ const ab = Math.min(Math.round(d * .6), Math.floor(P.mp)); P.mp -= ab; d -= ab; if(ab) floatText(P.x + 8, P.y - 10, "🔮" + ab, "#c9a0ff"); }
-  P.hp -= d; P.inv = .7;
+  P.hp -= d; P.inv = .7; P.hurtT = .25;
   if(s.thorns && src && src.d && !src.dead && !src.boss){ const r = Math.max(1, Math.round(d * s.thorns * 2)); src.hp -= r; src.flash = .12; floatText(src.x, src.y - 14, r, "#ffb52e"); if(src.hp <= 0) killEnemy(src); }
   else if(s.thorns && src && src.boss){ const r = Math.max(1, Math.round(d * s.thorns)); src.hp -= r; src.flash = .12; if(src.hp <= 0) killEnemy(src); }
   if(SET.dmg) floatText(P.x, P.y - 16, "-" + d, "#ff5a5a");

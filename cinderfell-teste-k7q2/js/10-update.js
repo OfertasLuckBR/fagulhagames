@@ -19,7 +19,7 @@ function update(dt){
   if(input.l) mx--; if(input.r) mx++; if(input.u) my--; if(input.d) my++;
   if(joy.active){ mx = joy.x; my = joy.y; }
   let len = Math.hypot(mx, my); if(len > 1){ mx /= len; my /= len; len = 1; }
-  P.moving = len > .15;
+  P.moving = len > .15; G.idleT = P.moving || input.atk ? 0 : (G.idleT || 0) + dt;
   if(P.moving){ P.face = { x: mx / len, y: my / len }; if(Math.abs(mx) > .1) P.flip = mx < 0; }
   else { mx = 0; my = 0; }
   if(useMouse() && !P.dash){ const v = mouseDir(); P.face = v; if(Math.abs(v.x) > .1) P.flip = v.x < 0; }
@@ -42,7 +42,7 @@ function update(dt){
   if(P.fenixCd > 0) P.fenixCd -= dt;
   if(P.hp > s.maxHp) P.hp = s.maxHp;
   if(input.atk && !P.dash && !P.charging && !findInteract()) playerAttack();
-  updateHazards(dt); updateRespawn(dt); updateRunes(); advanceClock(dt); updateQuestWorld(dt); updateFireworks(dt); updateToca(dt); updateTower(dt); updateAch(dt); updateMain(dt); if(typeof updateMina === "function") updateMina(dt); enchParticles(); raidUpdate(); updateRuins(); updateAreaMusic(dt);
+  updateHazards(dt); updateRespawn(dt); updateRunes(); advanceClock(dt); updateQuestWorld(dt); updateFireworks(dt); updateToca(dt); updateTower(dt); updateAch(dt); updateMain(dt); updateEvt(dt); if(typeof updateMina === "function") updateMina(dt); enchParticles(); raidUpdate(); updateRuins(); updateAreaMusic(dt);
 
   // saídas
   const tx = Math.floor(P.x / TS), ty = Math.floor(P.y / TS);
@@ -155,7 +155,7 @@ function update(dt){
 }
 function updateFx(dt){
   for(const f of G.fx) f.life -= dt; G.fx = G.fx.filter(f => f.life > 0);
-  for(const p of G.parts){ p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy *= .94; p.life -= dt; } G.parts = G.parts.filter(p => p.life > 0);
+  for(const p of G.parts){ p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy *= .94; if(p.grav) p.vy += p.grav * dt; p.life -= dt; } G.parts = G.parts.filter(p => p.life > 0);
   for(const t of G.texts){ t.y -= 22 * dt; t.life -= dt; } G.texts = G.texts.filter(t => t.life > 0);
   G.shake = Math.max(0, G.shake - 30 * dt);
 }

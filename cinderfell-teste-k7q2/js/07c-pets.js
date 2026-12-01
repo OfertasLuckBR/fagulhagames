@@ -139,9 +139,10 @@ function drawPet(){
   shadow(p.x, p.y + p.r, 4 * sc * (T.fly ? .7 : 1));
   const flipped = pd.type === "lobo" || pd.type === "dragao" ? p.flip : false;
   const pf = petFilter(); if(pf) ctx.filter = pf;
-  drawSpr(name, p.x + lunge, p.y + p.r + 1 + bob - fly, flipped, p.flash > 0, sc, 1, fr, p.mv ? Math.sin(p.t * 12) * .05 : 0, 1, 1 + Math.sin(p.t * 3) * .03);
+  drawSpr(name, p.x + lunge, p.y + p.r + 1 + bob - fly, flipped, p.flash > 0, sc * CHAR_K, 1, fr, p.mv ? Math.sin(p.t * 12) * .05 : 0, 1, 1 + Math.sin(p.t * 3) * .03);
   if(pf) ctx.filter = "none";
-  if(pd.armor){ const R = RAR[pd.armor.r], D = itemDef(pd.armor); ctx.fillStyle = D.col; ctx.fillRect(p.x - 3 * sc, p.y + p.r - 9 * sc - fly + bob, 6 * sc, 2 * sc); if(pd.armor.r >= 2 && Math.random() < .08) G.parts.push({ x: p.x + rand(-4, 4), y: p.y - 4 - fly, vx: 0, vy: -8, life: .5, max: .5, col: R.col, sz: 1 }); }
+  drawPetGear(p, p.y + p.r + 1 + bob - fly, sc, fly);
+  if(false && pd.armor){ const R = RAR[pd.armor.r], D = itemDef(pd.armor); ctx.fillStyle = D.col; ctx.fillRect(p.x - 3 * sc, p.y + p.r - 9 * sc - fly + bob, 6 * sc, 2 * sc); if(pd.armor.r >= 2 && Math.random() < .08) G.parts.push({ x: p.x + rand(-4, 4), y: p.y - 4 - fly, vx: 0, vy: -8, life: .5, max: .5, col: R.col, sz: 1 }); }
   const s = petStats(pd);
   if(pd.hp < s.maxHp){ const w = 12, y = p.y + p.r - 16 * sc - fly - 3; ctx.fillStyle = "#1a1424"; ctx.fillRect(p.x - w / 2 - 1, y - 1, w + 2, 4); ctx.fillStyle = "#5fe05f"; ctx.fillRect(p.x - w / 2, y, w * Math.max(0, pd.hp / s.maxHp), 2); }
   if(st === 2 && Math.random() < .1) G.parts.push({ x: p.x + rand(-6, 6), y: p.y - 6 - fly, vx: 0, vy: -10, life: .5, max: .5, col: "#ffe066", sz: 1 });

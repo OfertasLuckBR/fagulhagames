@@ -95,6 +95,10 @@ const UNIQ = {
   jade:       { n: "Amuleto de Jade Ancestral", slot: "colar", r: 1, ic: "amulet", col: "#3fbf7f", st: { regen: 1 }, sp: {}, d: "Regenera vida aos poucos." },
   guardiao:   { n: "Talismã do Guardião", slot: "colar", r: 3, ic: "amulet", col: "#d8e0ec", st: { res: 4 }, sp: { taken: -.1 }, d: "Reduz 10% de todo dano recebido." },
   tavo:       { n: "Insígnia de Valtor", slot: "colar", r: 3, ic: "medal", col: "#c0a060", st: { hp: 25, res: 3 }, sp: { taken: -.06 }, d: "Presente do soldado Tavo. Reduz 6% de todo dano recebido.", quest: true },
+  quitina:    { n: "Anel de Quitina", slot: "anel", r: 3, ic: "ring", col: "#5a7a8a", st: { res: 5, hp: 25 }, sp: { taken: -.05 }, excl: true, d: "Feito da carapaça do Kharrak. Reduz 5% de todo dano recebido." },
+  tecela:     { n: "Fuso da Tecelã", slot: "colar", r: 4, ic: "amulet", col: "#dfe8ff", st: { hp: 40, dodge: 6, sab: 3 }, sp: { cost: -.1 }, excl: true, d: "Presente de Vésper. Habilidades gastam 10% menos mana. Os fios de prata ainda brilham." },
+  cinzas:     { n: "Anel das Cinzas", slot: "anel", r: 4, ic: "ring", col: "#ff7a2e", st: { atk: 8, for: 3, crit: 5 }, sp: { dmg: .1 }, excl: true, d: "Só cai do Arauto das Cinzas. +10% de todo dano causado." },
+  brasa:      { n: "Coração de Brasa", slot: "colar", r: 4, ic: "amulet", col: "#ff5a2a", st: { hp: 50, vit: 4, regen: 1.5 }, sp: { taken: -.06 }, excl: true, d: "Só cai do Arauto das Cinzas. Pulsa quente: regenera vida e reduz 6% do dano recebido." },
   medalhao:   { n: "Medalhão Sombrio", slot: "colar", r: 4, ic: "medal", col: "#6a32a0", st: {}, sp: { dmg: .4, hpPct: -.25 }, d: "Tem o selo de Malgrath. Amaldiçoado: +40% de dano, mas -25% de vida máxima.", quest: true, cursed: true }
 };
 /* Poderes lendários (itens lendários que não são únicos) */
@@ -158,7 +162,7 @@ function genItem(o = {}){
   if(slot === "mochila"){ if(r === 0) r = 1; return { u: uid(), b: BAG_BY_RAR[r], r, l: lv, a: [], nw: true }; }
   if(slot === "anel" || slot === "colar"){
     if(r === 0) r = 1;
-    const uniq = Object.keys(UNIQ).filter(k => UNIQ[k].slot === slot && UNIQ[k].r === r && !UNIQ[k].quest);
+    const uniq = Object.keys(UNIQ).filter(k => UNIQ[k].slot === slot && UNIQ[k].r === r && !UNIQ[k].quest && !UNIQ[k].excl);
     if(uniq.length && (r === 4 || Math.random() < .25)) return { u: uid(), uq: pick(uniq), r, l: lv, a: [], nw: true };
   }
   let cls = null;
@@ -266,9 +270,14 @@ const HERO_REGIONS = {
   arqueiro:  { base: "archer",  L: 13, parts: [["cabeca", 0, 6, { G: 0, d: 1 }], ["corpo", 7, 12, { G: 0 }], ["botas", 14, 14, { N: 1 }]] },
   mago:      { base: "mage",    L: 14, parts: [["cabeca", 0, 6, { P: 0, p: 1 }], ["corpo", 9, 15, { P: 0, p: 1 }]] }
 };
+/* Cada nível de equipamento muda o FORMATO, não só a cor: elmo com viseira e crista, cota de malha, placas com ombreiras,
+   capuz com máscara, chapéu com estrela, botas aladas... (linhas trocadas do sprite, por classe → espaço → nível 1–4) */
+const HERO_TIERS = {"guerreiro": {"cabeca": {"1": {"0": ".....kkkkkk.....", "1": "....kmmmmmmk....", "2": "....kmmmmmmk....", "3": "....kMMMMMMk...."}, "2": {"4": "....kseMMesk...."}, "3": {"1": "....kmmmmmmk....", "2": "...kmmmmmmmmk...", "3": "...kMMMMMMMMk...", "4": "...kMsessesMk..."}, "4": {"0": ".....kkyykk.....", "1": "....kmmyymmk....", "2": "...kmmMmmMmmk...", "3": "...kMMMMMMMMk...", "4": "...kMsessesMk..."}}, "corpo": {"2": {"8": "..kmkrRrrRrkmk..", "9": "..kmkRrRRrRkmk..", "10": "..kskrRrrRrksk.."}, "3": {"7": "..kkRrrmmrrRkk..", "8": "..kRkrrmmrrkRk..", "9": "..kmkRrrrrRkmk..", "10": "..kskrrRRrrksk.."}, "4": {"7": "..kkRryyyyrRkk..", "8": "..kRkrryyrrkRk..", "9": "..kmkrryyrrkmk..", "12": "....kryyyyrk...."}}, "botas": {"3": {"14": "....kNmkkmNk...."}, "4": {"14": "...wkNNkkNNkw..."}}}, "arqueiro": {"cabeca": {"2": {"1": "....kdddnddk...."}, "3": {"5": "...kdGGGGGGdk...", "6": "....kdGGGGdk...."}, "4": {"0": ".....kkkkkk..k..", "1": "....kddddddkwk..", "2": "...kdGGGGGGdkwk."}}, "corpo": {"2": {"8": "..kskGGnnnGksk..", "9": "..kskGnnGGGksk.."}, "3": {"7": "..kmkGGnnGGkmk..", "8": "..kmkGGnnGGkmk..", "9": "..kskGmmmmGksk.."}, "4": {"8": "..kskGGyyGGksk..", "10": "...kkGyGGyGkk..."}}, "botas": {"3": {"14": "....kNmkkmNk...."}, "4": {"14": "...wkNNkkNNkw..."}}}, "mago": {"cabeca": {"2": {"6": ".kppppppppppppk."}, "3": {"5": "..kkpyyyryyypkk."}, "4": {"0": "......kwk.......", "5": "..kkpwyywyywpkk.", "6": ".kppppppppppppk."}}, "corpo": {"2": {"12": "...kppyyyyppk..."}, "3": {"14": "...kyyyyyyyyyk.."}, "4": {"10": "..kskpPwwPpksk..", "13": "...kpwpppwppk...", "14": "...kyyyyyyyyyk.."}}}};
+function itemTier(it){ if(!it) return 0; if(it.uq) return 3; const m = /(\d)$/.exec(it.b || ""); return m ? +m[1] : 1; }
 function refreshHeroSprite(){
   if(!G.P) return;
   const H = HERO_REGIONS[G.P.cls], rows = SPRDEF[H.base].slice(), over = {}; let ph = 1;
+  for(const [slot] of H.parts){ const it = G.eq && G.eq[slot]; const T = it && HERO_TIERS[G.P.cls] && HERO_TIERS[G.P.cls][slot] && HERO_TIERS[G.P.cls][slot][itemTier(it)]; if(T) for(const j in T) rows[+j] = T[j]; }
   for(const [slot, r0, r1, map] of H.parts){
     const it = G.eq && G.eq[slot]; if(!it) continue;
     const D = itemDef(it), cols = vipSkinCols() || [D.col, D.col2], local = {};

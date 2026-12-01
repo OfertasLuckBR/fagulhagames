@@ -172,7 +172,7 @@ function travelRune(id){
 }
 
 /* ---------- Minimapa ---------- */
-const MINI_COL = { "#": "#2a2430", j: "#ffb347", ":": "#6a5a4a", C: "#3a3242", c: "#0d0a14", T: "#1e4a1f", t: "#14331a", o: "#6c7480", O: "#6c7480", B: "#2a5a26", "=": "#b89a6a", P: "#9a968e", w: "#3a78c8", "~": "#3a78c8", R: "#7a3a2a", W: "#a07850", D: "#5a3618", F: "#8a5a2b", g: "#2f6b34", u: "#2f6b34" };
+const MINI_COL = { "#": "#2a2430", j: "#ffb347", ":": "#6a5a4a", C: "#3a3242", c: "#0d0a14", T: "#1e4a1f", t: "#14331a", o: "#6c7480", O: "#6c7480", B: "#2a5a26", "=": "#b89a6a", P: "#9a968e", w: "#3a78c8", "~": "#3a78c8", R: "#7a3a2a", W: "#a07850", D: "#5a3618", F: "#8a5a2b", g: "#2f6b34", u: "#2f6b34", n: "#4a5a52", N: "#cfc8dc", v: "#3a3044", Y: "#1e1626", J: "#b48aff" };
 function miniBase(A){
   if(A.mini) return A.mini;
   const c = document.createElement("canvas"); c.width = A.w; c.height = A.h; const x = c.getContext("2d");
