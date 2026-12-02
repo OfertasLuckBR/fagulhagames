@@ -405,6 +405,42 @@ const SPRDEF = {
     "......kkkk......",
     "................"
   ],
+  pwolf: [
+    "................",
+    "................",
+    "................",
+    ".........k...k..",
+    "........kXk.kXk.",
+    "........kXxkxXxk",
+    ".......kxxxxxxxk",
+    ".......kxxwexxzk",
+    ".kk....kxxxxzzzn",
+    "kwwk...kxxxkzzk.",
+    "kxxk..kkxzzxkk..",
+    ".kxXkkXXXxzzzk..",
+    "..kxXXXxxxxzzk..",
+    "..kxxzzzzzxzk...",
+    "..kxXk...kXxk...",
+    "..kzk.....kzk..."
+  ],
+  pdragon: [
+    "................",
+    "...........k.k..",
+    "..kk......khkhk.",
+    "..kmk....krrrrrk",
+    "..kmmk...krwerrk",
+    "..kmRmk..krrrrnk",
+    "...kmRmkkRrrrrok",
+    "....kmRkkRrkkkk.",
+    "...kkRrrrRrk....",
+    "..kRrrryyyrrk...",
+    "kkRrrryyyyrk....",
+    "kRkrrryyyrrk....",
+    ".k.kRrrrrRrk....",
+    "...kRrkkkRrk....",
+    "...kok...kok....",
+    "................"
+  ],
   chest: [
     "................",
     "................",
@@ -584,6 +620,7 @@ reg("spiderC", "spider", { x: "#7a8a3a", X: "#3e4a1a", z: "#e0e070", r: "#ffe066
 reg("spiderD", "spider", { x: "#2a1838", X: "#140a1e", z: "#8a5ac0", r: "#c9a0ff", y: "#b090e0" });
 reg("queen", "spider", { x: "#cfc8e4", X: "#6a6088", z: "#7a5ac0", r: "#ff4060", y: "#f4f0ff" });
 for(const [k, o] of [["spider", { x: "#4a3a52", X: "#2a1e32", z: "#c0392b", r: "#ff3030", y: "#e8e0d0" }], ["spiderS", { x: "#6a5a72", X: "#3a2e42", z: "#9a8aa2", r: "#ff5050", y: "#e8e0d0" }], ["spiderC", { x: "#7a8a3a", X: "#3e4a1a", z: "#e0e070", r: "#ffe066", y: "#d8f0a0" }], ["spiderD", { x: "#2a1838", X: "#140a1e", z: "#8a5ac0", r: "#c9a0ff", y: "#b090e0" }], ["queen", { x: "#cfc8e4", X: "#6a6088", z: "#7a5ac0", r: "#ff4060", y: "#f4f0ff" }]]) regAlt(k, "spider2", o);
+reg("spiderV", "spider", { x: "#e8ecf6", X: "#8a90a8", z: "#3a2a4a", r: "#ff2040", y: "#ffffff" }); regAlt("spiderV", "spider2", { x: "#e8ecf6", X: "#8a90a8", z: "#3a2a4a", r: "#ff2040", y: "#ffffff" });
 reg("beetle", "beetle", { x: "#3a5a6a", X: "#1e3240", w: "#9ad0e0", r: "#ff5a3a", y: "#e8dcc0" });
 reg("beetleK", "beetle", { x: "#6a7a8a", X: "#2e3640", w: "#e0eef8", r: "#ffb52e", y: "#f4e8c8" });
 reg("moth", "moth", { P: "#b0a0d0", p: "#7a6aa0", z: "#ffe066", y: "#5a4a3a" });
@@ -591,15 +628,19 @@ reg("eggsac", "eggsac", { w: "#ece6f4", z: "#e8c0d0" });
 reg("ember", "ember", { y: "#ffe066", o: "#ff9a3c", r: "#c0392b", e: "#5a1a0a" });
 reg("herald", "warrior", { m: "#3a3238", M: "#1e1a20", r: "#b8461a", R: "#5a1e08", s: "#2a2428", S: "#1a1418", e: "#ffb52e", n: "#5a2a1a", y: "#ffe066", b: "#2a2428", N: "#1a1418", o: "#ff9a3c" }, { 0: "..o..kkkkkk..o..", 1: "...okmmmmmmko..." }, 13);
 reg("mirela", "archer", { d: "#3a2a1a", G: "#6a4a2a", h: "#c0782a", n: "#3a2210", N: "#2a1810", l: "#8a5a2b", y: "#c0c0c8" }, null, 13);
+reg("teresa", "villager", { h: "#6a3a2a", c: "#a04a6a", n: "#5a2a3a", b: "#4a3a4a" }, null, 12);
+reg("olavo", "villager", { h: "#8a8a8a", c: "#6a7a3a", n: "#4a3a1a", b: "#3a3a2a" }, null, 12);
 reg("davi", "villager", { h: "#c0782a", c: "#5a7a9a", n: "#3a2a1a", b: "#3a3a4a" }, null, 12);
 reg("vesperH", "villager", { h: "#e8e8f8", c: "#cfd8f0", n: "#8a9ac8", b: "#aab4dc", s: "#f4e0d0", S: "#d8c0b0" }, { 2: "...khhhhhhhhk...", 10: "...kkccccccckk.." }, 12);
 reg("chest", "chest"); reg("chestOpen", "chestOpen"); reg("dummy", "dummy");
-reg("petwolf", "wolf", { x: "#a07a50", z: "#f3e2c0", X: "#6b4a2a" }, null, 12);
-reg("petwolf2", "wolf", { x: "#7a6a62", z: "#e8e8e8", X: "#3a3030" }, null, 12);
+/* Pets: lobinho e dragãozinho desenhados de lado, com olho brilhante, focinho e barriga clara */
+reg("petwolf", "pwolf", { x: "#b88a5a", X: "#7a5434", z: "#f6e6c8", w: "#ffffff", e: "#1a1424", n: "#2a1a14" }, null, 14);
+reg("petwolf1", "pwolf", { x: "#9a8270", X: "#5e4a3e", z: "#eee6da", w: "#ffffff", e: "#1a1424", n: "#2a1a14" }, null, 14);
+reg("petwolf2", "pwolf", { x: "#a8acb8", X: "#5a5e6e", z: "#f4f6fc", w: "#ffffff", e: "#2ab8e0", n: "#1a1a24" }, null, 14);
 reg("owl", "owl", { x: "#8a6a4a", z: "#e8d8b8", o: "#f2a030", y: "#ffe066" });
 reg("owl2", "owl", { x: "#e8e8f0", z: "#ffffff", o: "#c0c0d0", y: "#7df9ff" });
-reg("dragon", "dragon", { y: "#f2c230" });
-reg("dragon2", "dragon", { r: "#3a2a6a", R: "#1a1040", y: "#b07ae0", e: "#ff3030" });
+reg("dragon", "pdragon", { r: "#d64838", R: "#8c2428", y: "#f6c85a", m: "#f08c50", h: "#f0e6c8", o: "#f0e6c8", w: "#ffffff", e: "#1a1424", n: "#5a1414" });
+reg("dragon2", "pdragon", { r: "#4a3478", R: "#22164a", y: "#b07ae0", m: "#7a5ac0", h: "#e0d8f0", o: "#e0d8f0", w: "#ffffff", e: "#ff3030", n: "#1a0a2a" });
 reg("golem", "golem", { x: "#8a8f99", X: "#5c6470", c: "#7df9ff" });
 reg("golem2", "golem", { x: "#5a4a3a", X: "#3a2a1a", c: "#ff7a2e" });
 reg("golemR", "golem", { x: "#8a8478", X: "#5a5448", c: "#7df9ff" });
@@ -678,6 +719,47 @@ function makeIcon(kind, col){
       break;
     case "orb":
       disk(8, 9, 6.5, "#1a1424"); disk(8, 9, 5.5, col); disk(7, 8, 3, "rgba(255,255,255,.35)"); px(5, 5, "#ffffff", 2, 2); px(4, 14, "#1a1424", 8, 2); px(5, 14, "#6b3e1f", 6, 1);
+      break;
+    case "axe":
+      for(let i = 0; i < 11; i++) px(3 + i, 14 - i, K, 2, 2);
+      for(let i = 0; i < 11; i++) px(4 + i, 14 - i, "#6b3e1f");
+      disk(10.5, 4.5, 4.6, K); disk(10.5, 4.5, 3.7, col); x.clearRect(6, 0, 3, 3); x.clearRect(13, 7, 3, 3); px(9, 3, "rgba(255,255,255,.55)", 2, 1); px(12, 2, K, 1, 1);
+      break;
+    case "spear":
+      for(let i = 0; i < 11; i++) px(2 + i, 14 - i, "#6b3e1f", 1, 1);
+      for(let i = 0; i < 4; i++) px(11 + i, 4 - i, K, 3, 3);
+      for(let i = 0; i < 4; i++) px(12 + i, 4 - i, col, 1, 1);
+      px(9, 5, "#f2c230", 3, 1); px(10, 4, "#f2c230", 1, 3); px(14, 1, "#ffffff");
+      break;
+    case "xbow":
+      px(2, 7, K, 13, 3); px(3, 8, "#6b3e1f", 11, 1); px(2, 9, K, 4, 5); px(3, 10, "#6b3e1f", 2, 3);
+      for(let j = 1; j <= 15; j++){ const xx = 11 - Math.round(Math.abs(j - 8) * .35); px(xx, j, K, 2, 1); px(xx, j, col); }
+      for(let j = 2; j <= 14; j++) if(j !== 8) px(8 + Math.round(Math.abs(j - 8) * .2), j, "#e8e8e8");
+      px(12, 8, "#d8e0ec", 3, 1);
+      break;
+    case "wand":
+      for(let i = 0; i < 8; i++) px(3 + i, 13 - i, K, 2, 2);
+      for(let i = 0; i < 8; i++) px(4 + i, 13 - i, "#6b3e1f");
+      disk(12, 4, 3, K); px(11, 1, col, 2, 7); px(9, 3, col, 7, 2); px(12, 4, "#ffffff");
+      break;
+    case "morb":
+      disk(8, 7.5, 6.2, K); disk(8, 7.5, 5.2, col); disk(6.8, 6.4, 2.6, "rgba(255,255,255,.3)"); px(5, 4, "#ffffff", 2, 2);
+      px(3, 13, K, 10, 3); px(4, 14, "#c8a040", 8, 1); px(5, 12, "#c8a040", 1, 2); px(10, 12, "#c8a040", 1, 2);
+      break;
+    case "shield":
+      px(2, 1, K, 12, 9); px(3, 9, K, 10, 3); px(5, 12, K, 6, 2); px(7, 14, K, 2, 1);
+      px(3, 2, col, 10, 7); px(4, 9, col, 8, 2); px(6, 11, col, 4, 2); px(7, 13, col, 2, 1);
+      px(7, 2, "rgba(0,0,0,.25)", 2, 11); px(3, 5, "rgba(0,0,0,.25)", 10, 2); px(3, 2, "rgba(255,255,255,.4)", 4, 1); disk(8, 6, 1.6, "#f2c230");
+      break;
+    case "quiver":
+      for(let i = 0; i < 9; i++) px(4 + i, 14 - i, K, 4, 3);
+      for(let i = 0; i < 8; i++) px(5 + i, 14 - i, col, 2, 2);
+      for(const [a, b] of [[11, 1], [13, 2], [9, 1]]){ px(a, b, "#e8e8e8", 1, 3); px(a, b, "#e05a4a"); }
+      px(6, 10, "rgba(0,0,0,.3)", 4, 1);
+      break;
+    case "tome":
+      px(2, 2, K, 12, 13); px(3, 3, col, 10, 11); px(3, 3, "#efe6cc", 2, 11); px(4, 3, "rgba(0,0,0,.25)", 1, 11);
+      disk(9, 8, 2.6, "#f2c230"); disk(9, 8, 1.6, col); px(9, 8, "#ffffff"); px(13, 6, "#f2c230", 1, 4);
       break;
     case "medal":
       px(7, 0, "#f2c230", 2, 4); disk(8, 10, 5.5, "#f2c230"); disk(8, 10, 4.2, col); disk(8, 10, 1.8, "#111"); px(7, 9, "#ff3030", 2, 2);

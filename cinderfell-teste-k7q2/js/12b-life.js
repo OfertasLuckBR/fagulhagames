@@ -25,6 +25,29 @@ function advanceClock(dt){
     if(now === 6) toast("🌅 Amanheceu em Eldoria.");
   }
 }
+/* ---------- Dormir: escolha a hora de acordar ---------- */
+const WAKE_TIMES = [[7, "🌅 De manhã (7h)"], [14, "☀️ À tarde (14h)"], [21, "🌙 À noite (21h)"]];
+function enemiesNear(r = 130){ const P = G.P; return G.enemies.some(e => !e.dead && !e.d.still && (e.aggro || e.boss) && Math.hypot(e.x - P.x, e.y - P.y) < r); }
+function sleepMenu(where, cost = 0){
+  if(G.boss || enemiesNear()){ SFX.deny(); toast("😠 Não dá para dormir com monstros por perto!"); return; }
+  ask("", `${where} Dormir até quando? Você acorda com vida e mana cheias.${cost ? ` (💰 ${cost})` : ""}`,
+    WAKE_TIMES.map(([h, lb]) => [lb, () => sleepUntil(h, cost)]).concat([["Agora não", null]]));
+}
+function sleepUntil(h, cost = 0){
+  const P = G.P, st = G.story;
+  if(cost){ if(P.gold < cost){ SFX.deny(); toast("💰 Ouro insuficiente."); return; } P.gold -= cost; }
+  G.mode = "trans"; $("fade").style.opacity = 1; SFX.heal();
+  setTimeout(() => {
+    const now = clockMin(); let target = h * 60;
+    if(target <= now + 20) st.day = (st.day || 1) + 1;   // já passou dessa hora hoje: acorda amanhã
+    st.clock = target;
+    const s2 = stats(); P.hp = s2.maxHp; P.mp = s2.maxMp; clearPStatus();
+    const pd = activePet && activePet(); if(pd && !pd.dead){ pd.hp = petStats(pd).maxHp; }
+    placeNpcs(true); save();
+    $("fade").style.opacity = 0; G.mode = "play";
+    toast(h === 7 ? "🌅 Bom dia! Vida e mana restauradas." : h === 14 ? "☀️ Boa tarde! Você tirou um belo cochilo." : "🌙 Você acordou à noite. Os monstros noturnos estão soltos!");
+  }, 1100);
+}
 // 0 = dia claro, 1 = noite fechada (com transição no amanhecer e no entardecer)
 function nightK(){
   const h = hourNow();

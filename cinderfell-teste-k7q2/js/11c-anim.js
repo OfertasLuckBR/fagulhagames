@@ -111,6 +111,10 @@ function heroPose(P){
     else o.dy -= Math.sin(k * Math.PI) * 1.5;
     P.castT -= G.dtR || .016;
   }
+  // esquiva ativa: corpo inclinado e encolhido na direção do rolamento
+  if(P.dash && P.dash.dodge){ const k = Math.sin((1 - P.dash.t / P.dash.T) * Math.PI), dir = Math.sign(P.dash.vx) || face; o.rot += dir * k * .55; o.sy *= 1 - k * .22; o.sx *= 1 + k * .08; o.dy += k * 1.5; }
+  // carregando o golpe: agacha e treme um pouco
+  if(P.chg){ const k = Math.min(1, P.chg.t / .55); o.sy *= 1 - k * .07; o.sx *= 1 + k * .04; o.dx += (P.chg.ready ? Math.sin(t * 60) * .4 : 0); o.rot -= face * k * .06; }
   // rolamento (habilidade e esquiva)
   if(P.dash && P.dash.roll){ const k = 1 - P.dash.t / P.dash.T; o.rot += k * Math.PI * 2 * face; o.sy *= .85; }
   if(P.rollT > 0){ const k = 1 - P.rollT / .3; o.rot += k * Math.PI * 2 * face; o.sy *= .85; P.rollT -= G.dtR || .016; if(Math.random() < .5) G.parts.push({ x: P.x + rand(-4, 4), y: P.y + P.r, vx: rand(-10, 10), vy: -6, life: .4, max: .4, col: "rgba(200,180,150,.7)", sz: 2 }); }
@@ -125,24 +129,42 @@ function heroPose(P){
 /* Rastro da investida e do salto */
 function drawDashTrail(P){
   if(!P.dash || P.dash.roll) return;
+  if(P.dash.dodge){ // esquiva: rastro azulado (ou o rastro VIP/da época)
+    if(typeof cosTrailParts === "function") cosTrailParts(P);
+    P.trail = P.trail || []; P.trail.push({ x: P.x, y: P.y, t: G.t }); P.trail = P.trail.filter(p => G.t - p.t < .16);
+    for(const p of P.trail){ const a = .4 * (1 - (G.t - p.t) / .16); drawSpr(SPR.hero ? "hero" : CLASSES[P.cls].spr, p.x, p.y + P.r + 1, P.flip, true, CHAR_K, a); } return;
+  }
   P.trail = P.trail || []; P.trail.push({ x: P.x, y: P.y, t: G.t });
   P.trail = P.trail.filter(p => G.t - p.t < .18);
   for(const p of P.trail){ const a = .35 * (1 - (G.t - p.t) / .18); drawSpr(SPR.hero ? "hero" : CLASSES[P.cls].spr, p.x, p.y + P.r + 1 - (P.lz || 0), P.flip, true, CHAR_K, a); }
 }
 
 /* ---------- 3) Pets ---------- */
+/* Armaduras de pet: camadas desenhadas por cima do corpo, no formato de cada bicho.
+   Nível 1 = coleira, 2 = barda de couro, 3 = placas de ferro (e capacete), 4 = placas com runas brilhando. */
+const PET_ARMOR = {"lobo":[[[10,7,"Aaag"]],[[9,4,"kkkkkk"],[10,3,"kahhhhaAg"],[11,3,"kaaaaaak"],[12,3,"kaaaaaak"],[13,3,"kAgAAgAk"]],[[5,10,"sSs"],[9,4,"kkkkkk"],[10,3,"kshhhhsAg"],[11,3,"kSssssSshs"],[12,3,"kSsSsSssSk"],[13,3,"kAgAAgAk"]]],"dragao":[[[7,9,"Aa"],[8,9,"g"]],[[7,3,"kkk"],[8,2,"kahhak"],[9,2,"kaaaaAk"],[10,3,"kAgAk"],[11,6,"A"]],[[3,10,"sshss"],[7,3,"kkk"],[8,2,"kshhsk"],[9,2,"kSsssSk"],[10,3,"kAgAshs"],[11,7,"sSs"]]],"coruja":[[[8,4,"AaagaaaA"]],[[8,3,"kahhaahak"],[9,2,"kaaaaaaaaak"],[10,2,"kaaagaagaak"],[11,3,"kAAAAAAAk"]],[[1,5,"kssssk"],[2,4,"kshhhhsk"],[8,3,"kshhsshsk"],[9,2,"kSssssssSsk"],[10,2,"kSsAgAAgsSk"],[11,3,"kAAAAAAAk"]]],"golem":[[[10,5,"AaggaA"]],[[6,5,"kahhak"],[7,5,"kaaaak"],[8,5,"kaAAak"],[9,5,"kAggAk"],[10,5,"AaggaA"]],[[0,5,"kkggkk"],[1,5,"kshhsk"],[5,1,"kssk"],[5,11,"kssk"],[6,1,"kSSkkshhskkSSk"],[7,5,"ksAAsk"],[8,5,"kSggSk"],[9,5,"kAggAk"],[10,5,"AaggaA"]]]};
+function hexMix(a, b, k){ const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join(""); }
+function petArmorSpr(pd){
+  const it = pd.armor; if(!it || !PET_ARMOR[pd.type]) return null;
+  const tier = Math.min(3, itemTier(it)), D = itemDef(it), key = `parm_${pd.type}_${tier}_${D.col}_${D.col2 || ""}`;
+  if(!SPR[key]){
+    const rows = Array.from({ length: 16 }, () => "................".split(""));
+    for(const [r, c, str] of PET_ARMOR[pd.type][tier - 1]) for(let i = 0; i < str.length; i++) rows[r][c + i] = str[i];
+    SPRDEF[key] = rows.map(r => r.join(""));
+    const col = /^#[0-9a-f]{6}$/i.test(D.col) ? D.col : "#8a5a2b", col2 = /^#[0-9a-f]{6}$/i.test(D.col2 || "") ? D.col2 : hexMix(col, "#000000", .4);
+    reg(key, key, { k: "#1a1424", a: col, A: col2, h: hexMix(col, "#ffffff", .45), s: "#c8ccd8", S: "#7a8090", g: "#f2c230" });
+  }
+  return key;
+}
 function drawPetGear(p, footY, sc, fly){
   const pd = p.pd, it = pd.armor, u = sc * CHAR_K;
   const flipped = pd.type === "lobo" || pd.type === "dragao" ? p.flip : false;
   const G2 = sprGeo(p.x, footY, u, flipped);
-  if(it){
-    const tier = itemTier(it), D = itemDef(it), [x, y] = G2.at(8, 9.5);
-    if(tier === 1){ pxw(x - 3 * u, y - 2.5 * u, 6 * u, 1.4 * u, "#1a1424"); pxw(x - 2.6 * u, y - 2.2 * u, 5.2 * u, .8 * u, D.col); pxw(x - .5 * u, y - 1.6 * u, 1 * u, 1 * u, "#f2c230"); }
-    else {
-      pxw(x - 4 * u, y - 2.4 * u, 8 * u, 4.4 * u, "#1a1424"); pxw(x - 3.6 * u, y - 2 * u, 7.2 * u, 3.6 * u, D.col); pxw(x - 3.6 * u, y - 2 * u, 7.2 * u, .8 * u, D.col2);
-      if(tier >= 3) for(const dx of [-2.4, 0, 2.4]) pxw(x + (dx - .3) * u, y - .3 * u, .6 * u, .6 * u, "#e8f0ff");
-      if(tier >= 4){ const k = .5 + Math.sin(G.t * 4) * .3; ctx.fillStyle = `rgba(125,249,255,${k})`; ctx.fillRect(x - 2.8 * u, y + .6 * u, 5.6 * u, .6 * u); if(Math.random() < .1) G.parts.push({ x: x + rand(-4, 4), y: y + rand(-2, 2), vx: 0, vy: -10, life: .5, max: .5, col: "#7df9ff", sz: 1 }); }
-    }
+  if(it && itemTier(it) >= 4){
+    // runas da Barda Rúnica: brilho pulsando e faíscas subindo do corpo
+    const [x, y] = G2.at(7, 10.5), k = .35 + Math.sin(G.t * 4) * .25;
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = `rgba(125,249,255,${k * .5})`; ctx.beginPath(); ctx.ellipse(x, y, 5 * u, 2.4 * u, 0, 0, 7); ctx.fill(); ctx.restore();
+    if(Math.random() < .12) G.parts.push({ x: x + rand(-4, 4) * u, y: y + rand(-2, 1) * u, vx: 0, vy: -10, life: .6, max: .6, col: "#7df9ff", sz: 1 });
   }
   // reações
   const P = G.P, near = Math.hypot(p.x - P.x, p.y - P.y) < 26, s = petStats(pd);

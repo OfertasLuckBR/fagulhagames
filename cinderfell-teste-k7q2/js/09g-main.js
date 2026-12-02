@@ -65,7 +65,7 @@ const WOBJS = [
     act: () => { addItem("insignia", 1); G.story.insigniaGot = true; SFX.item(); say([["", "No meio da lama, perto de uma armadura de couro rasgada, brilha uma insígnia amassada da guarda de Valtor. Tem um nome gravado: TAVO."]]); save(); },
     draw: () => { if(qState("nina2") === "active" && !G.story.insigniaGot) drawSparkle(INSIGNIA_AT[0] * TS, INSIGNIA_AT[1] * TS, "#c0a060"); } }
 ];
-function wobjsHere(){ return G.area ? WOBJS.concat(typeof MINA_OBJS !== "undefined" ? MINA_OBJS : [], typeof TEIAS_OBJS !== "undefined" ? TEIAS_OBJS : [], typeof EVT_OBJS !== "undefined" ? EVT_OBJS : []).filter(o => o.area === G.area.id) : []; }
+function wobjsHere(){ return G.area ? WOBJS.concat(typeof MINA_OBJS !== "undefined" ? MINA_OBJS : [], typeof TEIAS_OBJS !== "undefined" ? TEIAS_OBJS : [], typeof EVT_OBJS !== "undefined" ? EVT_OBJS : [], typeof seaObjs === "function" ? seaObjs() : [], typeof mercObjs === "function" ? mercObjs() : []).filter(o => o.area === G.area.id) : []; }
 function mainInteract(){
   const P = G.P;
   for(const o of wobjsHere()) if(o.can() && Math.hypot(P.x - o.x * TS, P.y - o.y * TS) < 22) return { k: "wobj", o: { x: o.x * TS, y: o.y * TS - 10, w: o } };
@@ -121,10 +121,22 @@ function drawThorns(){
   ctx.globalAlpha = 1;
 }
 
+/* ---------- Portões de nível: a história só avança com o herói forte o bastante ---------- */
+function needLv(lv, name, why){
+  const P = G.P, st = G.story;
+  if(P.lvl >= lv){ if(st.gate === lv) st.gate = 0; return true; }
+  st.gate = lv; SFX.deny();
+  say([[name, `${why} Volte quando estiver no nível ${lv}. (Você está no ${P.lvl}.)`], ["", "💡 Para subir: missões secundárias (NPCs com !), as diárias do Quadro de Avisos da praça, a Torre dos Desafios e monstros mais fortes. Elites dão muito XP."]]);
+  return false;
+}
+let gateT = 0;
+function gateToast(lv, msg){ const st = G.story; if(G.P.lvl >= lv) return true; st.gate = lv; if(G.t - gateT > 6){ gateT = G.t; toast(`⛔ ${msg} Nível ${lv} necessário (você: ${G.P.lvl}).`); } return false; }
+function gateLine(){ const st = G.story, P = G.P; return st && st.gate && P.lvl < st.gate ? `⛔ Suba para o nível ${st.gate} para continuar (você: ${P.lvl}) · missões secundárias, caçadas e Torre` : null; }
+
 /* ---------- Ações ---------- */
 function touchThorns(){
   const m = ms();
-  if(m === "a2_queimar") return burnThorns();
+  if(m === "a2_queimar"){ if(!needLv(7, "", "Do outro lado dos espinhos se ouvem dezenas de goblins e o rugido do Grukk. Entrar agora seria loucura.")) return; return burnThorns(); }
   if(m === "a2_rastros") return say([["", "Uma muralha de espinhos negros fecha o caminho para o leste. Antes de qualquer coisa, procure pistas do Teo pela floresta."]]);
   if(m === "a2_espinhos") return say([["", "Você golpeia os espinhos, mas eles crescem de novo na mesma hora. Runas goblins brilham nos galhos..."], ["", "Isso é magia de xamã. A Curandeira Lia entende dessas coisas: volte à vila e fale com ela."]], () => setMs("a2_lia", "Fale com a Curandeira Lia sobre os espinhos encantados."));
   return say([["", m === "a2_oleo" ? "Os espinhos encantados ainda bloqueiam o caminho. A Lia está preparando o Óleo Ardente: leve os ingredientes a ela." : "Os espinhos encantados bloqueiam o caminho. A Lia sabe como queimá-los."]]);
@@ -170,7 +182,7 @@ function updateMain(dt){
           e.hp = e.maxHp = Math.round(e.maxHp * 2.2); e.xp = Math.round(e.xp * 2); e.alfaC = true; e.champ = "Alfa Cinzento"; e.aggro = true; e.heard = true;
           SFX.elite(); toast("🐺 Um uivo gelado corta a noite: o Alfa Cinzento chegou!"); }
       }
-    } else if(!G.alfaTip){ G.alfaTip = true; toast("🌙 O Alfa Cinzento só aparece à noite. Dá para dormir na taverna para passar o tempo."); }
+    } else if(!G.alfaTip){ G.alfaTip = true; toast("🌙 O Alfa Cinzento só aparece à noite. Durma na taverna ou na fogueira do Aldric e escolha acordar à noite."); }
   }
 }
 function mainKill(e){
@@ -184,9 +196,9 @@ function mainKill(e){
 }
 
 /* ---------- Texto do objetivo ---------- */
-const MS_LV = { a1_batedores: 3, a2_rastros: 5, a2_espinhos: 5, a2_queimar: 7, a2_grukk: 8, a3_chaves: 9 };
+const MS_LV = { a1_batedores: 3, a2_rastros: 5, a2_espinhos: 5, a2_queimar: 7, a2_grukk: 8, a3_aldric: 9, a3_chaves: 10, a3_portao: 11 };
 function recLv(txt, lv){ return txt && lv && G.P.lvl < lv ? `${txt} · ⚠️ recomendado Nv ${lv}` : txt; }
-function mainObjective(){ const tt = teiasObjective(); if(tt) return tt; const t = mainObjective0(); return recLv(t, MS_LV[G.story.ms]); }
+function mainObjective(){ const gl = gateLine(); if(gl) return gl; const tt = teiasObjective(); if(tt) return tt; const t = mainObjective0(); return recLv(t, MS_LV[G.story.ms]); }
 function mainObjective0(){
   const st = G.story, m = st.ms, f = frag();
   switch(m){
@@ -299,6 +311,7 @@ function mainTalk(n){
         ], () => { questXp(30); setMs("a3_aldric", "Procure Aldric, o eremita, perto do monumento nos Campos."); });
         if(M === "a3_aldric") return said([[nm, "Aldric mora numa cabana perto do monumento antigo, no sudeste dos Campos. É meio ranzinza, mas sabe mais sobre Aldor do que qualquer livro."]]);
         if(M === "a3_chaves") return said([[nm, `Chaves Rúnicas: ${keysCount()}/3. Os servos de Malgrath também estão atrás delas, {nome}. Seja rápido!`]]);
+        if(M === "a3_portao" && !needLv(11, nm, "As três chaves! Mas o guardião das ruínas derrubou exércitos inteiros, {nome}. Não vou mandar você para a morte.")) return true;
         if(M === "a3_portao") return said([
           [nm, "As três Chaves Rúnicas! Você conseguiu o que nenhum aventureiro conseguiu em cem anos."],
           [nm, "Leve-as ao Portão de Aldor, no norte dos Campos. Com elas e o medalhão, o portão vai se abrir."],
@@ -355,6 +368,7 @@ function mainTalk(n){
         "Aldor... ninguém mais lembra de Aldor. Os jovens só pensam em ouro e espadas.",
         "Está vendo aquele portão de pedra no norte? Já foi a entrada da cidade mais bonita de Eldoria."
       ])]]);
+      if(m === "a3_aldric" && !needLv(9, nm, "Hmpf. As chaves estão com bichos que comem aventureiros no café da manhã. Você ainda é verde demais.")) return true;
       if(m === "a3_aldric") return said([
         [nm, "Hmm? Esse medalhão... O selo de Malgrath! Então ele despertou mesmo."],
         [nm, "Sente-se, jovem. Vou contar o que meu avô me contou, e o avô dele contou a ele..."]
@@ -419,7 +433,7 @@ function keysCheck(){
 /* Pontos no minimapa */
 function mainMiniDots(dot, u){
   const st = G.story, A = G.area, m = st.ms;
-  teiasDots(dot, u); evtDots(dot, u);
+  teiasDots(dot, u); evtDots(dot, u); if(typeof mercDots === "function") mercDots(dot, u);
   if(A.id === "campos"){
     if(m === "a1_preparar") BEACONS.forEach((b, i) => { if(!(st.beacons || {})[i]) dot(b[0] * TS, b[1] * TS, 1.6 * u, "#ff9a3c"); });
     if(st.minaOpen) dot(37 * TS, 27 * TS, 1.5 * u, "#7df9ff");

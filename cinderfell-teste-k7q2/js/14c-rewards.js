@@ -58,6 +58,19 @@ const ACHS = [
   { id: "teo",    cat: 2, ic: "🧒", n: "Herói do Teo",       d: "Resgate o Teo da jaula de Grukk.",          need: 1,    cur: () => flag(G.story.teo), r: { g: 200 } },
   { id: "chaves", cat: 2, ic: "🔑", n: "As Três Chaves",     d: "Junte as 3 Chaves Rúnicas de Aldor.",       need: 3,    cur: () => G.story.stage >= 5 || G.story.ruins >= 1 ? 3 : keysCount(), r: { b: 10 } },
   { id: "amigos", cat: 2, ic: "📚", n: "Amigo de Todos",     d: "Conclua as histórias do Pip, do Gorim e da família do Brom.", need: 3, cur: () => ["fogos_pip", "gor3", "nina3"].filter(id => qState(id) === "done").length, r: { b: 15 } },
+  { id: "diario", cat: 2, ic: "📖", n: "Diário da Tecelã", d: "Leia as 5 páginas do diário da Vésper no Ninho da Rainha.", need: 5, cur: () => Object.keys((G.story.c2 && G.story.c2.pages) || {}).length, r: { b: 10 } },
+  { id: "veumenor", cat: 2, ic: "🪢", n: "O Véu Menor", d: "Desfaça os três nós de seda e encontre a câmara secreta do Ninho.", need: 1, cur: () => cnt("veuMenor"), r: { it: ["orbe_chefe", 1] } },
+  { id: "viuva", cat: 0, ic: "🕷️", n: "Caçador da Viúva", d: "Derrote a Viúva Prateada, que só aparece em algumas noites no Bosque das Teias.", need: 1, cur: () => cnt("viuva"), r: { b: 10 } },
+  { id: "perf25", cat: 0, ic: "💨", n: "Dança das Sombras", d: "Faça 25 esquivas perfeitas (role bem na hora do golpe).", need: 25, cur: () => cnt("perfect"), r: { b: 5 } },
+  { id: "block50", cat: 0, ic: "🛡️", n: "Muralha", d: "Bloqueie 50 golpes com um escudo.", need: 50, cur: () => cnt("blocks"), r: { g: 400 } },
+  { id: "chg50", cat: 0, ic: "⚡", n: "Golpe Carregado", d: "Solte 50 golpes carregados (segure o ataque depois do 3º golpe do combo).", need: 50, cur: () => cnt("charged"), r: { it: ["orbe", 2] } },
+  { id: "arsenal", cat: 1, ic: "🗡️", n: "Arsenal Completo", d: "Equipe todos os tipos de arma da sua classe (espada, machado e lança · arco e besta · cajado, varinha e orbe).", need: 1, cur: () => { const u = new Set([...(G.story.wtUsed || []), WT_DEF[G.P.cls]]); return [...new Set(WT_POOL[G.P.cls])].every(w => u.has(w)) ? 1 : 0; }, r: { b: 8 } },
+  { id: "seaall", cat: 1, ic: "🎁", n: "Espírito da Época", d: "Ache todos os presentes escondidos de um dia, em uma época especial (Natal, Carnaval, Páscoa, Junina ou Halloween).", need: 1, cur: () => cnt("seaAll"), r: { b: 5 } },
+  { id: "seaboss3", cat: 0, ic: "🎄", n: "Caçador de Época", d: "Derrote 3 chefes de época (Krampus, Rei Momo, Coelho Sombrio, Espantalho Rei ou Rei Abóbora).", need: 3, cur: () => cnt("seaBoss"), r: { b: 8 } },
+  { id: "merc5", cat: 1, ic: "🧳", n: "Freguês do Zarek", d: "Compre 5 itens do Mercador Viajante.", need: 5, cur: () => cnt("mercBuy"), r: { g: 600 } },
+  { id: "dly7", cat: 0, ic: "⚔️", n: "Desafiante", d: "Vença o Desafio do Dia 7 vezes.", need: 7, cur: () => cnt("dly"), r: { b: 10 } },
+  { id: "conjunto", cat: 1, ic: "🛡️", n: "Vestido para Matar", d: "Equipe as 4 peças de um conjunto (Kharrak, Tecelã ou Cinzas).", need: 1, cur: () => flag(typeof SETS !== "undefined" && Object.keys(SETS).some(k => setOn(k, 4))), r: { b: 15 } },
+  { id: "acampamento", cat: 2, ic: "⛺", n: "Amigo do Acampamento", d: "Conclua as 6 missões do acampamento do Bosque das Teias.", need: 6, cur: () => ["coruja", "teresa1", "teresa2", "davi1", "davi2", "olavo1"].filter(id => qState(id) === "done").length, r: { b: 15 } },
   { id: "cap2a",  cat: 2, ic: "🕸️", n: "O Véu de Prata",     d: "Conclua a Parte 1 do Capítulo 2.",         need: 1,    cur: () => flag(G.story.stage >= 6), r: { b: 20 } },
   { id: "cap1",   cat: 2, ic: "📜", n: "Capítulo 1",         d: "Conclua a história do Capítulo 1.",         need: 1,    cur: () => flag(G.story.stage >= 5), r: { b: 20 } },
   { id: "gold5k", cat: 2, ic: "💰", n: "Bolso Cheio",        d: "Tenha 5.000 de ouro de uma vez.",           need: 5000, cur: () => G.P.gold, r: { it: ["pocao_g", 5] } },
@@ -169,7 +182,7 @@ function openAch(){
 }
 function renderAch(){
   const A = achData(), ready = achReady(), canCal = calCanClaim();
-  const tabs = `<div class="tabs"><button data-act="atab" data-t="ach" class="${achTab === "ach" ? "on" : ""}">🏆 Conquistas${ready ? ` <i class="dot">${ready}</i>` : ""}</button><button data-act="atab" data-t="cal" class="${achTab === "cal" ? "on" : ""}">🎁 Presente diário${canCal ? ` <i class="dot">!</i>` : ""}</button></div>`;
+  const tabs = `<div class="tabs"><button data-act="atab" data-t="ach" class="${achTab === "ach" ? "on" : ""}">🏆 Conquistas${ready ? ` <i class="dot">${ready}</i>` : ""}</button><button data-act="atab" data-t="cal" class="${achTab === "cal" ? "on" : ""}">🎁 Presente diário${canCal ? ` <i class="dot">!</i>` : ""}</button><button data-act="atab" data-t="pass" class="${achTab === "pass" ? "on" : ""}">🎟️ Temporada${typeof passReady === "function" && passReady() ? ` <i class="dot">!</i>` : ""}</button></div>`;
   let body = "";
   if(achTab === "ach"){
     const total = ACHS.length, done = ACHS.filter(a => A.done[a.id]).length;
@@ -182,6 +195,7 @@ function renderAch(){
         ${got ? `<span class="up small">✓ Recebido</span>` : isDone ? `<button class="btn mini" data-act="aclaim" data-id="${a.id}">Receber</button>` : `<span class="muted small">${pct}%</span>`}</div>`;
     }).join("");
     body = `<div class="muted small">${done} de ${total} conquistas · As Brasas de cada conquista são dadas uma vez por aparelho.</div>${cats}${list}`;
+  } else if(achTab === "pass"){ body = passHtml();
   } else {
     const C = calData(), today = canCal ? C.day : (C.day + 6) % 7;
     body = `<div class="muted small">Entre um dia por vez para receber o próximo presente. Não precisa ser em dias seguidos: o calendário só avança quando você recebe. O 7º dia é o maior!</div>

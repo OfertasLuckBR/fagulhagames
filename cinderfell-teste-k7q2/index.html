@@ -31,11 +31,13 @@
   <div id="pstat"></div>
   <div id="petcard" class="hidden"><img id="petImg" alt=""><div class="pc-r"><b id="petName"></b><div class="bar hp"><i id="petHp"></i></div><small id="petInfo"></small></div><button id="petRev" class="hidden" title="Usar Petisco Mágico">🍖</button></div>
   <div id="evtPill" class="hidden"></div>
+  <div id="seaPill" class="hidden"></div>
   <div id="bossbar" class="hidden"><div id="bossName">Grukk</div><div class="bar"><i id="bossFill"></i></div></div>
   <div id="minimap" title="Mapa (M)"><canvas width="220" height="160"></canvas><div id="clock"></div></div>
   <div id="topBtns"><button class="rb vipbtn" id="btnVip" data-k="V" title="Loja VIP (V)">👑</button><button class="rb" id="btnAch" data-k="C" title="Conquistas e presente diário (C)">🏆</button><button class="rb" id="btnBag" data-k="I" title="Mochila (I)">🎒</button><button class="rb" id="btnPause" data-k="Esc" title="Pausa (Esc)">⚙️</button></div>
   <div id="actions">
     <button id="btnAtk">⚔️</button>
+    <button id="btnDodge" class="sk"><span class="si">💨</span><i class="cdo"></i></button>
     <button class="sk" id="sk0"><span class="si"></span><small></small><i class="cdo"></i></button>
     <button class="sk" id="sk1"><span class="si"></span><small></small><i class="cdo"></i></button>
     <button class="sk" id="sk2"><span class="si"></span><small></small><i class="cdo"></i></button>
@@ -49,6 +51,7 @@
     <button class="hb" id="hb2"><span class="si"></span><b class="key">3</b><small></small><i class="cdo"></i></button>
     <button class="hb" id="hb3"><span class="si"></span><b class="key">4</b><small></small><i class="cdo"></i></button>
     <span class="hbsep"></span>
+    <button class="hb" id="hbD" title="Esquiva (Shift)"><span class="si">💨</span><b class="key">⇧</b><i class="cdo"></i></button>
     <button class="hb pot" id="hbQ" title="Poção de vida (Q)"><span class="si">❤️</span><b class="key">Q</b><small id="hbQn">0</small></button>
     <button class="hb pot" id="hbE" title="Poção de mana (E)"><span class="si">💧</span><b class="key">E</b><small id="hbEn">0</small></button>
   </div>
@@ -68,6 +71,7 @@
 <script src="js/02-sprites.js"></script>
 <script src="js/03-data.js"></script>
 <script src="js/03b-items.js"></script>
+<script src="js/03c-hero.js"></script>
 <script src="js/04-maps.js"></script>
 <script src="js/05-state.js"></script>
 <script src="js/06-world.js"></script>
@@ -75,6 +79,7 @@
 <script src="js/07b-skills.js"></script>
 <script src="js/07c-pets.js"></script>
 <script src="js/07d-monsters.js"></script>
+<script src="js/07e-moves.js"></script>
 <script src="js/08-boss.js"></script>
 <script src="js/09-story.js"></script>
 <script src="js/09b-quests.js"></script>
@@ -89,12 +94,18 @@
 <script src="js/10-update.js"></script>
 <script src="js/11-render.js"></script>
 <script src="js/11c-anim.js"></script>
+  <script src="js/11d-cine.js"></script>
+<script src="js/09k-sazonal.js"></script>
+<script src="js/09l-mercador.js"></script>
+<script src="js/09m-desafio.js"></script>
 <script src="js/12-weather.js"></script>
 <script src="js/12b-life.js"></script>
 <script src="js/13-hud.js"></script>
 <script src="js/14-panels.js"></script>
 <script src="js/14b-vip.js"></script>
 <script src="js/14c-rewards.js"></script>
+<script src="js/14d-cosmetic.js"></script>
+<script src="js/14e-passe.js"></script>
 <script src="js/15-scenes.js"></script>
 <script src="js/16-screens.js"></script>
 <script src="js/17-settings.js"></script>

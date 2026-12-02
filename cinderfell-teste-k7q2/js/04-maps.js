@@ -384,14 +384,20 @@ function makeAreas(){
     AREAS.teias = {
       id: "teias", name: "Bosque das Teias", w, h, map: m, seed: 41, dark: true, music: "floresta", lv: [12, 15], webs: true,
       exits: [{ x: 24, y: 0, w: 2, h: 1, to: "floresta", sx: 24.9, sy: 31.4 },
-        { x: 38, y: 35, w: 2, h: 1, to: "ninho", sx: 22.4, sy: 33.2, cond: () => !!G.story.kharrakDead, msg: "A entrada do Ninho está coberta por uma carapaça enorme... Alguma coisa vive aqui na frente.", backY: -1 }],
+        { x: 38, y: 35, w: 2, h: 1, to: "ninho", sx: 22.4, sy: 33.2, backY: -1, msg: "",
+          cond(){ const st = G.story; if(!st.kharrakDead){ this.msg = "A entrada do Ninho está coberta por uma carapaça enorme... Alguma coisa vive aqui na frente."; return false; }
+            if(!st.vesperDead && !count("manto_seda")){ this.msg = "As teias da entrada grudam na sua pele e puxam você para trás. A Mirela falou de um Manto de Seda..."; return false; }
+            if(G.P.lvl < 15){ this.msg = `⛔ O ar do Ninho pesa como chumbo. Nível 15 necessário (você: ${G.P.lvl}).`; G.story.gate = 15; return false; }
+            return true; } }],
       npcs: [
         { id: "mirela", name: "Mirela, a Caçadora", spr: "mirela", sch: [[0, 24, 26.5, 4.2]], knock: "none" },
-        { id: "davi", name: "Davi", spr: "davi", sch: [[0, 24, 22.5, 4.6]], knock: "none", req: () => !!(G.story.c2 && G.story.c2.davi) }
+        { id: "davi", name: "Davi", spr: "davi", sch: [[0, 24, 22.5, 4.6]], knock: "none", req: () => !!(G.story.c2 && G.story.c2.davi) },
+        { id: "teresa", name: "Mercadora Teresa", spr: "teresa", sch: [[0, 24, 20.6, 5.6]], knock: "none", req: () => !!(G.story.c2 && G.story.c2.cas && G.story.c2.cas[1]) },
+        { id: "olavo", name: "Mercador Olavo", spr: "olavo", sch: [[0, 24, 28.6, 5.9]], knock: "none", req: () => !!(G.story.c2 && G.story.c2.cas && G.story.c2.cas[0]) }
       ],
       runes: [{ id: "r_teias", x: 21.5, y: 3.2, name: "Acampamento da Mirela" }],
       chests: [{ id: "te1", x: 44, y: 20, gold: 140, item: "pocao_g", q: 3 }, { id: "te2", x: 3, y: 31, gold: 160, item: "orbe", q: 2 }],
-      enemies: [["aranha", 4, [4, 6, 18, 14]], ["aranha", 3, [26, 8, 18, 14]], ["aranha_cuspe", 2, [6, 14, 16, 12]], ["aranha_cuspe", 2, [26, 12, 16, 10]], ["besouro", 2, [8, 22, 20, 10]], ["besouro", 1, [30, 10, 12, 8]], ["casulo_ovos", 2, [4, 20, 14, 12]], ["casulo_ovos", 2, [28, 8, 14, 12]], ["mariposa", 2, [10, 8, 28, 20]]],
+      enemies: [["aranha", 4, [4, 6, 18, 14]], ["aranha", 3, [26, 8, 18, 14]], ["aranha_cuspe", 2, [6, 14, 16, 12]], ["aranha_cuspe", 2, [26, 12, 16, 10]], ["besouro", 2, [8, 22, 20, 10]], ["besouro", 1, [30, 10, 12, 8]], ["casulo_ovos", 3, [4, 20, 14, 12]], ["casulo_ovos", 3, [28, 8, 14, 12]], ["mariposa", 2, [10, 8, 28, 20]]],
       special: [["mariposa", 3, [6, 6, 36, 24], "night"]],
       arena: { x: 38.5, y: 27.5 }
     };
@@ -406,15 +412,16 @@ function makeAreas(){
     rect(m, 33, 18, 4, 2, "v"); rect(m, 37, 12, 5, 12, "v");           // D: câmara leste
     rect(m, 21, 12, 3, 3, "v");                                        // corredor norte
     rect(m, 9, 1, 27, 11, "v");                                        // E: trono de seda
+    rect(m, 27, 30, 6, 2, "v"); rect(m, 33, 27, 8, 6, "v");            // F: câmara secreta (atrás do Véu Menor)
     for(const [x, y] of [[16, 18], [28, 18], [22, 20], [14, 5], [30, 5], [14, 9], [30, 9], [4, 17], [39, 16]]) m[y][x] = "Y";
     for(const [x, y] of [[17, 27], [27, 27], [11, 14], [33, 14], [8, 0], [16, 0], [28, 0], [36, 0], [1, 12], [6, 12], [36, 11], [42, 11], [20, 22], [24, 22]]) if(m[y] && m[y][x] === "Y") m[y][x] = "J";
     AREAS.ninho = {
       id: "ninho", name: "Ninho da Rainha", w, h, map: m, seed: 88, dark: true, indoor: true, music: "masmorra", lv: [14, 16], noRespawn: true, nest: true,
       exits: [{ x: 21, y: 35, w: 3, h: 1, to: "teias", sx: 38.9, sy: 33.2 }],
-      npcs: [], chests: [{ id: "ni1", x: 3, y: 14, gold: 180, item: "orbe", q: 3 }, { id: "ni2", x: 40, y: 13, gold: 200, item: "pocao_g", q: 3 }],
+      npcs: [], chests: [{ id: "ni1", x: 3, y: 14, gold: 180, item: "orbe", q: 3 }, { id: "ni2", x: 40, y: 13, gold: 200, item: "pocao_g", q: 3 }, { id: "ni3", x: 39, y: 28, gold: 420, item: "orbe_chefe", q: 1 }],
       enemies: [["aranha", 2, [19, 28, 7, 4]], ["casulo_ovos", 1, [19, 28, 7, 3]], ["aranha_cuspe", 2, [13, 15, 19, 7]], ["aranha", 2, [13, 15, 19, 7]], ["casulo_ovos", 2, [13, 16, 19, 6]], ["mariposa", 1, [13, 15, 19, 7]], ["aranha_sombria", 2, [2, 14, 4, 9]], ["aranha_sombria", 1, [37, 13, 4, 10]], ["besouro", 1, [37, 13, 4, 10]]],
       sticky: [[20, 30, 1.4], [25, 31, 1.2], [22, 25, 1.1], [15, 17, 1.5], [26, 19, 1.4], [19, 21, 1.2], [31, 16, 1.2], [9, 19, 1], [34, 19, 1], [22.5, 13, 1.1]],
-      throne: { x: 22.5, y: 2.8 }
+      throne: { x: 22.5, y: 2.8 }, veil: [[29, 30], [29, 31]]
     };
   }
   // ---------- TORRE DOS DESAFIOS (andares sem fim) ----------

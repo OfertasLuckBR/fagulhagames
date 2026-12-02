@@ -2,7 +2,7 @@
 /* =========================================================
    CONFIGURAÇÕES, PAUSA E AJUDA
    ========================================================= */
-const VERSION = "0.21.1";
+const VERSION = "0.27.0";
 const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto", gfx: "hd", zoom: "normal", diff: "normal" };
 const SET = Object.assign({}, SET_DEF, store.get("eldoria_settings", {}));
 // migra o "mudo" da versão antiga
@@ -102,16 +102,27 @@ function openHelp(){
     <div class="help">
       ${PC ? `<h4>🖥️ No computador</h4>
       <p><b>WASD</b> ou setas: andar · <b>Mouse</b>: mirar · <b>Clique esquerdo</b> ou <b>Espaço</b>: atacar (segure para atacar sem parar)</p>
-      <p><b>1 2 3 4</b>: habilidades · <b>Q</b>: poção de vida · <b>E</b>: poção de mana · <b>F</b> ou clique direito: falar / abrir · <b>I</b> ou <b>Tab</b>: mochila · <b>M</b>: mapa · <b>V</b>: Loja VIP · <b>C</b>: conquistas e presente diário · <b>J</b>: diário de missões · <b>Esc</b>: pausa</p>
+      <p><b>Shift</b>: esquiva (rolamento) · <b>1 2 3 4</b>: habilidades · <b>Q</b>: poção de vida · <b>E</b>: poção de mana · <b>F</b> ou clique direito: falar / abrir · <b>I</b> ou <b>Tab</b>: mochila · <b>M</b>: mapa · <b>V</b>: Loja VIP · <b>C</b>: conquistas e presente diário · <b>J</b>: diário de missões · <b>Esc</b>: pausa</p>
       <p class="muted">Os ataques e as habilidades vão na direção do cursor. Habilidades de área caem onde o mouse está.</p>` : ""}
       <h4>📱 No celular</h4>
       <p>Arraste o polegar no lado ${SET.hand === "canhoto" ? "direito" : "esquerdo"} da tela para andar. Toque <b>⚔️</b> para atacar (segure para atacar sem parar). Perto de alguém ou de um baú, o mesmo botão vira <b>💬</b> ou <b>🧰</b>.</p>
-      <p>Os 4 botões em volta do ataque são suas <b>habilidades</b> (gastam mana e têm tempo de recarga). Escolha quais ficam em cada botão na mochila, aba <b>✨ Habilidades</b>. Elas sobem de nível quanto mais você usa. <b>❤️</b> e <b>💧</b> bebem poções. <b>🎒</b> abre a mochila e <b>⚙️</b> pausa o jogo.</p>
+      <p>Os 4 botões em volta do ataque são suas <b>habilidades</b> (gastam mana e têm tempo de recarga). Escolha quais ficam em cada botão na mochila, aba <b>✨ Habilidades</b>. Elas sobem de nível quanto mais você usa. <b>❤️</b> e <b>💧</b> bebem poções. <b>💨</b> rola para desviar. <b>🎒</b> abre a mochila e <b>⚙️</b> pausa o jogo.</p>
+
+      <h4>⚔️ Combate</h4>
+      <p><b>Combo:</b> ataques em sequência formam um combo de 3 golpes; o 3º é mais forte (os pontinhos amarelos embaixo do herói mostram o combo). <b>Golpe carregado:</b> depois do 3º golpe, continue segurando o ataque até o anel embaixo do herói encher e solte (se continuar segurando, ele dispara sozinho): o guerreiro gira acertando tudo em volta, o arqueiro dispara um tiro que atravessa todos e o mago lança uma esfera que explode.</p>
+      <p><b>Esquiva:</b> ${PC ? "Shift" : "o botão 💨"} faz o herói rolar na direção em que anda (parado, rola para trás). Enquanto rola, nada acerta você. Se um golpe passar durante o rolamento, é uma <b>esquiva perfeita</b>: o tempo desacelera, a esquiva recarrega na hora e o próximo golpe causa +50% de dano.</p>
+      <h4>🎉 Eventos e novidades</h4>
+      <p><b>Épocas especiais</b> (datas reais): Natal e Ano Novo (1/12 a 6/1), Carnaval, Páscoa, Festa Junina (10/6 a 10/7) e Halloween (24/10 a 2/11). A vila ganha decoração, 7 presentes aparecem escondidos todo dia (Pedraverde, Campos do Leste e Floresta Sombria) e um chefe da época desce nos Campos do Leste às 15h e às 21h (30 min). Troque as fichas na barraca da praça por visuais exclusivos.</p>
+      <p><b>Zarek, o Mercador Viajante:</b> aparece um dia sim, um dia não, das 10h às 22h, cada vez num lugar. Vende por ouro equipamentos bons e, com pouca chance, algo raro (lendário, único, peça de conjunto ou Ovo de Dragão).</p>
+      <p><b>Desafio do Dia:</b> na Torre dos Desafios, 5 andares com tema e modificador do dia e monstros do seu nível. O prêmio vem uma vez por dia. No mesmo painel fica o <b>Ranking</b> (precisa da Conta na nuvem).</p>
+      <p><b>Passe da Temporada</b> (🏆 → Temporada): temporadas de 6 semanas, 30 níveis. Ganhe pontos entrando no dia, derrotando monstros e chefes e cumprindo as missões da semana. A trilha grátis é para todos; a Trilha de Ouro traz Brasas e visuais.</p>
+      <p><b>🎨 Aparência</b> (Mochila → Equip.): escolha o visual de cada peça entre as que você já usou e os visuais completos que tem. Só muda o visual, nunca a força.</p>
+      <p><b>Tipos de arma:</b> guerreiro usa espada (equilibrada), machado (lento, forte e largo) ou lança (alcance enorme em linha); arqueiro usa arco ou besta (lenta, forte e atravessa); mago usa cajado, varinha (rápida e fraca) ou orbe (explode em área). <b>Mão secundária:</b> escudo (bloqueia 70% de um golpe), aljava (chance de flecha extra) ou grimório (mais mana e mana por segundo). Os equipamentos agora vão até o nível 30.</p>
 
       <h4>💡 Dicas</h4>
       <p>${PC ? "O ataque vai na direção do mouse." : "O ataque mira sozinho no inimigo mais perto."} Ataques fortes de chefes sempre mostram um aviso vermelho antes: saia da área! Venda materiais para o Bento e compre equipamentos melhores. A Curandeira Lia cura e salva o jogo.</p>
       <h4>🌙 Dia e noite</h4>
-      <p>Um dia em Eldoria dura 24 minutos. As pessoas da vila trabalham em turnos: a loja do Bento abre das 8h às 16h, e o aprendiz Pip cuida dela até a meia-noite. A taverna do Brom fica aberta 24 horas e aluga quarto para dormir até de manhã. Se alguém estiver dormindo, bata na porta. À noite aparecem monstros diferentes.</p>
+      <p>Um dia em Eldoria dura 24 minutos. As pessoas da vila trabalham em turnos: a loja do Bento abre das 8h às 16h, e o aprendiz Pip cuida dela até a meia-noite. A taverna do Brom fica aberta 24 horas e aluga quarto a qualquer hora: você escolhe acordar de manhã (7h), à tarde (14h) ou à noite (21h). Também dá para descansar de graça na fogueira do Aldric (Campos) e na barraca da Mirela (Bosque das Teias). Se alguém estiver dormindo, bata na porta. À noite aparecem monstros diferentes.</p>
       <p>🗺️ Toque no minimapa para ver o mapa. 🔷 Passe perto das Pedras Rúnicas para ativá-las e viaje entre elas.</p>
       <h4>📜 Missões e reputação</h4>
       <p>Pessoas com <b style="color:#ffe066">!</b> têm missões e <b style="color:#7cff9a">?</b> querem a entrega. Toque na caixa de objetivo (no alto, à esquerda) para abrir o diário. Todo dia aparece uma missão nova no 📌 Quadro de Avisos da praça; às vezes uma ⭐ especial, difícil e com recompensa épica. Ajudar a vila sobe a sua reputação e dá desconto nas lojas. Algumas escolhas mudam o que acontece.</p>
@@ -119,8 +130,16 @@ function openHelp(){
       <p>O ferreiro Gorim (perto da casa do Doran, das 8h às 16h) melhora equipamentos de +1 a +5. O 🗿 Monumento dos Antigos, nos Campos do Leste, encanta a arma da sua classe com Fogo, Gelo ou Raio: além do nível, ele pede Orbes de Essência (caem de monstros, mais das elites) e Orbes do Chefe (caem de chefes e campeões).</p>
       <p>🕳️ A Toca dos Goblins fica no norte da Floresta Sombria: uma masmorra com alavancas, emboscada, braseiros e o chefe Skarn.</p>
       <p>⛏️ A Mina Abandonada fica no sul dos Campos (o eremita Aldric tem a chave): acenda os lampiões, vença a emboscada e enfrente o Colosso de Cristal.</p>
+      <h4>⛔ Nível mínimo da história</h4>
+      <p>Alguns passos da história só liberam quando o herói chega a um certo nível (Grukk 7, Chaves 9, Ruínas 11, Bosque 12, Teares 13, Kharrak 14, Ninho 15, Rainha 16). O objetivo na tela avisa quando falta nível. Para subir: missões secundárias (NPCs com !), as diárias do Quadro de Avisos, a Torre dos Desafios e as elites.</p>
       <h4>🕸️ Capítulo 2: o Bosque das Teias</h4>
       <p>Depois da Pedra-Oráculo, fale com o Doran. A trilha fica no sul da Floresta Sombria (monstros de nível 12 a 16). Aranhas se encolhem antes de dar o bote: saia do círculo. A Aranha Cuspideira prende você na teia. No Ninho, as teias do chão deixam você lento. Kharrak e a Rainha podem ser enfrentados de novo depois da história.</p>
+      <h4>🛡️ Conjuntos de equipamento</h4>
+      <p>Kharrak, Vésper e o Arauto das Cinzas largam peças de conjunto (cabeça, corpo e botas). O anel ou colar único do mesmo chefe é a 4ª peça. Com 2 peças você ganha um bônus; com as 4, um bônus forte e um brilho na cor do conjunto. Cada peça usa o visual mais forte da sua classe, com as cores do conjunto.</p>
+      <h4>🦉 Acampamento da Mirela</h4>
+      <p>Os resgatados do Bosque das Teias ficam no acampamento e pedem ajuda: a corujinha ferida (vira seu pet), a carroça da Teresa, as caçadas do Davi e a vendinha do Olavo, que vende poções sem precisar voltar à vila.</p>
+      <h4>📄 Segredos do Ninho</h4>
+      <p>Cinco páginas do Diário da Tecelã estão espalhadas pelo Ninho da Rainha. Uma delas fala de três nós de seda: puxe-os na ordem certa para abrir a câmara secreta perto da entrada. À noite, no Bosque das Teias, às vezes aparece a Viúva Prateada, uma aranha rara que larga o Fio de Luar e o Anel da Viúva.</p>
       <h4>🔥 Evento: Arauto das Cinzas</h4>
       <p>Todo dia às 12h e às 20h (horário de Brasília), por 30 minutos, um meteoro cai na Cratera das Cinzas, no noroeste dos Campos do Leste (nível 4 ou mais). O Arauto fica mais forte junto com você e larga Brasa Eterna, Orbe do Chefe e equipamentos raros. Às vezes cai um item lendário ou um dos únicos do evento: Anel das Cinzas e Coração de Brasa.</p>
       <h4>⚔️ Dificuldade</h4>

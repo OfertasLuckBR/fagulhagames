@@ -34,33 +34,11 @@ function hitEnemy(e, mult, kx, ky, kp = 90){
   if(e.d.dummy){ e.hp = e.maxHp; tutEvent("dummy"); return; }
   if(e.cast && e.hp > 0) interruptCast(e);
   if(e.hp > 0) enchOnHit(e);
+  if(e.hp > 0 && setOn("arauto", 4) && Math.random() < .3){ burnE(e, 3, s.atk * .18); if(Math.random() < .5) burst(e.x, e.y - 4, 6, "#ff7a2e", 40); }
   if(e.hp <= 0) killEnemy(e);
 }
 
-function playerAttack(){
-  const P = G.P, C = CLASSES[P.cls];
-  if(P.atkCd > 0 || playerStunned()) return;
-  const s = stats();
-  P.atkCd = C.cd / (1 + s.aspd / 100); P.atkAnim = .18;
-  if(s.eco && !P._eco && Math.random() < .15) G.timers.push({ t: .13, fn: () => { const c = P.atkCd; P.atkCd = 0; P._eco = true; playerAttack(); P._eco = false; P.atkCd = c; floatText(P.x, P.y - 22, "Eco!", "#ffb52e"); } });
-  const v = aim(C.range * s.range + 10);
-  if(P.cls === "guerreiro"){
-    const ang = Math.atan2(v.y, v.x);
-    G.fx.push({ k: "slash", x: P.x, y: P.y, ang, life: .16, max: .16, r: 20 });
-    SFX.swing();
-    for(const e of G.enemies){
-      const d = dist(e, P); if(d > 26 + e.r) continue;
-      let da = Math.abs(Math.atan2(e.y - P.y, e.x - P.x) - ang); if(da > Math.PI) da = 2 * Math.PI - da;
-      if(da < 1.25 || d < 10) hitEnemy(e, 1, v.x, v.y, 110);
-    }
-  } else if(P.cls === "arqueiro"){
-    G.projs.push({ x: P.x + v.x * 6, y: P.y + v.y * 6 - 2, vx: v.x * 240, vy: v.y * 240, r: 3, mult: 1, own: "p", life: .7 * s.range, k: "arrow" });
-    SFX.shoot();
-  } else {
-    G.projs.push({ x: P.x + v.x * 6, y: P.y + v.y * 6 - 3, vx: v.x * 170, vy: v.y * 170, r: 4, mult: 1.15, own: "p", life: .85, k: "orb" });
-    SFX.magic();
-  }
-}
+/* playerAttack: ver 07e-moves.js (tipos de arma, combo e golpe carregado) */
 function playerSkill(){ useSkill(0); }
 function explode(x, y, rad, mult){
   G.fx.push({ k: "boom", x, y, life: .35, max: .35, r: rad });
@@ -72,9 +50,9 @@ function explode(x, y, rad, mult){
 function killEnemy(e){
   if(e.d.rebuild && !e.rebuilt && Math.random() < .4){ e.rebuilt = true; e.hp = Math.round(e.maxHp * .5); e.collapse = 2.2; e.cast = null; tone(300, .3, "square", .04, -150); burst(e.x, e.y, 14, "#e8e0d0", 60); return; }
   e.dead = true; const d = e.d;
-  G.fx.push({ k: "die", spr: d.spr, x: e.x, y: e.y + e.r + 1, flip: e.flip, sc: e.sc || 1, life: .45, max: .45 });
+  if(!e.boss) G.fx.push({ k: "die", spr: d.spr, x: e.x, y: e.y + e.r + 1, flip: e.flip, sc: e.sc || 1, life: .45, max: .45 });
   G.hitStop = Math.max(G.hitStop || 0, e.boss ? .25 : .035);
-  burst(e.x, e.y, 16, d.col, 90); SFX.kill(); deathFx(e); if(e.boss) G.P.winT = 1.6;
+  burst(e.x, e.y, 16, d.col, 90); SFX.kill(); deathFx(e); if(e.boss){ G.P.winT = 1.6; if(typeof cosWin === "function") cosWin(G.P.x, G.P.y); }
   if(e.boss) vibrate(350); else haptic(e.elite ? "medium" : "light");
   const xf = e.boss ? 1 : xpFactor(e.lv), xp = Math.max(1, Math.round(e.xp * xf * vipXpMult()));
   gainXp(xp); gainPetXp(xp);
@@ -95,8 +73,9 @@ function killEnemy(e){
   questKill(e); mainKill(e); if(typeof minaKill === "function") minaKill(e);
   achCount("kills"); if(e.elite) achCount("elites"); twKill(e);
   if(e.boss && diff() === DIFFS.pesadelo) achCount("nightmareBoss");
+  if(e.boss) achCount("bossAny");
   if(e.boss){ const bk = "boss_" + e.type; if(!G.story[bk]){ G.story[bk] = true; G.timers.push({ t: 2, fn: () => addBrasas(20, `primeira vitória contra ${d.n.split(",")[0]}`) }); } }
-  if(e.boss) onBossDefeated(e); else onMobDeath(e);
+  if(e.boss) startBossOutro(e, () => onBossDefeated(e)); else onMobDeath(e);
   if(e.boss) bestKill(e.type);
 }
 /* XP de missão: um empurrão extra, mas não obrigatório para evoluir */
@@ -128,18 +107,23 @@ function gainXp(n){
     const s = stats(); P.hp = s.maxHp; P.mp = s.maxMp;
     SFX.level(); haptic("success"); G.fx.push({ k: "ring", x: P.x, y: P.y, life: .6, max: .6, r: 30, col: "#ffe066" }); G.fx.push({ k: "pillar", x: P.x, y: P.y, life: 1.2, max: 1.2 });
     burst(P.x, P.y, 30, "#ffe066", 90);
-    floatText(P.x, P.y - 24, "NÍVEL " + P.lvl + "!", "#ffe066", true);
+    floatText(P.x, P.y - 24, "NÍVEL " + P.lvl + "!", "#ffe066", true); if(typeof cosWin === "function") cosWin(P.x, P.y);
     toast(`Nível ${P.lvl}! Você ganhou pontos de atributo: abra a mochila 🎒 para distribuir.`);
+    if(G.story && G.story.gate && P.lvl >= G.story.gate){ G.story.gate = 0; G.timers.push({ t: 2.6, fn: () => toast("✅ Agora você está forte o bastante: a história pode continuar!") }); }
     save();
   }
 }
 
 function hurtPlayer(n, src){
   const P = G.P;
-  if(P.inv > 0 || G.mode !== "play") return 0;
+  if(G.mode !== "play") return 0;
+  if(P.inv > 0){ if(P.dodgeT > 0) perfectDodge(); return 0; }
   const s = stats();
   if(Math.random() * 100 < s.dodge){ P.inv = .35; P.rollT = .3; floatText(P.x, P.y - 16, "Esquivou!", "#9ad0ff"); tone(900, .08, "sine", .04, 400); return 0; }
   let d = Math.max(1, Math.round(n * rand(.9, 1.1) * defMult(s.def) * s.taken * gapIn(src && (src.lv || (src.src && src.src.lv)))));
+  // escudo: chance de bloquear 70% do golpe
+  if(s.block && Math.random() * 100 < s.block){ d = Math.max(1, Math.round(d * .3)); P.blockT = .3; floatText(P.x, P.y - 22, "Bloqueou!", "#d8e0ec"); tone(1300, .08, "square", .04, -500); noise(.08, .06, 0, "highpass", 3000); burst(P.x + (P.flip ? -6 : 6), P.y - 6, 6, "#ffffff", 50); achCount("blocks"); }
+  if(!G.story.dodgeTip && !(G.story.dodges > 0) && P.lvl >= 2){ G.story.dodgeTip = true; G.timers.push({ t: .6, fn: () => toast(isTouch ? "💨 Dica: toque no botão 💨 para rolar e desviar dos golpes. Rolando na hora certa é uma esquiva perfeita!" : "💨 Dica: aperte Shift para rolar e desviar dos golpes. Rolando na hora certa é uma esquiva perfeita!") }); }
   if(P.buffs && P.buffs.arcane > 0 && P.mp > 0){ const ab = Math.min(Math.round(d * .6), Math.floor(P.mp)); P.mp -= ab; d -= ab; if(ab) floatText(P.x + 8, P.y - 10, "🔮" + ab, "#c9a0ff"); }
   P.hp -= d; P.inv = .7; P.hurtT = .25;
   if(s.thorns && src && src.d && !src.dead && !src.boss){ const r = Math.max(1, Math.round(d * s.thorns * 2)); src.hp -= r; src.flash = .12; floatText(src.x, src.y - 14, r, "#ffb52e"); if(src.hp <= 0) killEnemy(src); }

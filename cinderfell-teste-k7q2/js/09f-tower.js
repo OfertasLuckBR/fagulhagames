@@ -30,7 +30,7 @@ function twModIs(id){ return inTower() && G.tw && G.tw.mod === id; }
 function inTower(){ return G.area && G.area.id === "torre"; }
 function twData(){ return G.story.tower || (G.story.tower = { best: 0, runs: 0 }); }
 function twCheckpoints(){ const b = twData().best, l = [1]; for(let f = 5; f <= b; f += 5) l.push(f + 1); return l; }
-function twLevel(f){ return 2 + f; }
+function twLevel(f){ return G.tw && G.tw.daily ? G.tw.lvb + Math.floor((f - 1) / 2) : 2 + f; }
 
 /* ---------- Portal na vila ---------- */
 function nearTowerDoor(){ return G.area && G.area.id === TOWER_DOOR.area && Math.hypot(G.P.x - TOWER_DOOR.x * TS, G.P.y - TOWER_DOOR.y * TS) < 24; }
@@ -60,6 +60,7 @@ function renderTowerPanel(){
     <div class="small">Cada andar tem monstros mais fortes. A cada 5 andares surge um <b>Campeão</b> e um baú de tesouro. Ao vencer um andar, suba a escada ou saia pelo portal. Cair na torre não faz perder ouro.</div>
     <div class="qcard special"><h4>${M.ic} Modificador da semana: ${M.n}</h4><div class="small">${M.d}</div><div class="muted small">Muda toda segunda-feira.</div></div>
     <div class="qcard"><h4>🏅 Seu recorde: ${T.best ? "andar " + T.best : "nenhum andar ainda"}</h4><div class="muted small">Recompensas únicas: Orbe do Chefe a cada 10 andares novos e 🔥 Brasas nos andares 10, 20, 30, 40 e 50.</div></div>
+    ${dlyCard()}
     <div class="sec">Começar a partir do andar</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px">${cps.map(f => `<button class="btn ${f === 1 ? "alt" : ""}" data-act="twgo" data-f="${f}">Andar ${f}<small style="display:block;font-size:11px;font-weight:normal">Monstros Nv ${twLevel(f)}</small></button>`).join("")}</div>
   </div>`);
@@ -82,7 +83,7 @@ function twEnter(){
 }
 function twSpawnFloor(){
   const tw = G.tw, f = tw.floor, mod = tw.mod, lv = twLevel(f);
-  const pool = TW_POOLS[Math.min(TW_POOLS.length - 1, Math.floor((f - 1) / 5))].concat(f > 5 ? TW_POOLS[Math.min(TW_POOLS.length - 1, Math.floor((f - 1) / 5)) - 1] : []);
+  const pool = tw.daily ? tw.pool : TW_POOLS[Math.min(TW_POOLS.length - 1, Math.floor((f - 1) / 5))].concat(f > 5 ? TW_POOLS[Math.min(TW_POOLS.length - 1, Math.floor((f - 1) / 5)) - 1] : []);
   const champ = f % 5 === 0;
   let n = Math.min(12, 3 + Math.ceil(f / 2)); if(champ) n = Math.ceil(n / 2); if(mod === "enxame") n = Math.round(n * 1.5);
   const elC = Math.min(.35, .06 + f * .012) * (mod === "elites" ? 3 : 1);
@@ -93,7 +94,7 @@ function twSpawnFloor(){
     burst(s.x, s.y, 10, "#ffb347", 50);
   }
   if(champ){
-    const tp = TW_CHAMPS[(f / 5 - 1) % TW_CHAMPS.length], keys = Object.keys(ELITE_MODS);
+    const tp = tw.daily ? tw.champ : TW_CHAMPS[(f / 5 - 1) % TW_CHAMPS.length], keys = Object.keys(ELITE_MODS);
     const m1 = pick(keys); let m2 = pick(keys); while(m2 === m1) m2 = pick(keys);
     const c = spawnEnemy(tp, 13 * TS, 6 * TS, { lv: lv + 1, mods: [m1, m2] });
     c.hp = c.maxHp = Math.round(c.maxHp * 3.2); c.sc *= 1.3; c.r = Math.round(c.r * 1.2); c.xp *= 3; c.goldK *= 2; c.twChamp = true; c.noKb = true;
@@ -128,6 +129,7 @@ function twKill(e){
 }
 function twClear(){
   const tw = G.tw, f = tw.floor, T = twData(), P = G.P;
+  if(tw.daily) return dlyClear(f);
   const isNew = f > T.best;
   if(isNew) T.best = f;
   tw.gained++;
@@ -166,7 +168,8 @@ function twNextFloor(){
 }
 function twExit(){
   const tw = G.tw;
-  if(tw && tw.state === "fight") toast(`Você saiu da torre no andar ${tw.floor}.`);
+  if(tw && tw.daily) toast(tw.won ? "⚔️ Desafio do Dia vencido!" : "Você saiu do Desafio do Dia. Pode tentar de novo hoje.");
+  else if(tw && tw.state === "fight") toast(`Você saiu da torre no andar ${tw.floor}.`);
   else if(tw) toast(`🗼 Fim da subida: ${tw.gained} andar(es) vencido(s). Recorde: andar ${twData().best}.`);
   G.tw = null; G.boss = null; $("bossbar").classList.add("hidden");
   SFX.magic(); changeArea("vila", TOWER_DOOR.x, TOWER_DOOR.y + 1.2);
@@ -189,7 +192,7 @@ function towerInteract(){
   if(nearTowerDoor()) return { k: "twdoor", o: { x: TOWER_DOOR.x * TS, y: TOWER_DOOR.y * TS - 20 } };
   if(!inTower() || !G.tw) return null;
   const near = (p, r = 22) => Math.hypot(P.x - p[0] * TS, P.y - p[1] * TS) < r;
-  if(G.tw.state === "clear" && near(TW_STAIRS)) return { k: "twup", o: { x: TW_STAIRS[0] * TS, y: TW_STAIRS[1] * TS - 4 } };
+  if(G.tw.state === "clear" && near(TW_STAIRS) && !(G.tw.daily && G.tw.floor >= DLY.floors)) return { k: "twup", o: { x: TW_STAIRS[0] * TS, y: TW_STAIRS[1] * TS - 4 } };
   if(near(TW_EXIT, 20)) return { k: "twexit", o: { x: TW_EXIT[0] * TS, y: TW_EXIT[1] * TS - 10 } };
   return null;
 }

@@ -23,6 +23,7 @@ const ATTR_INFO = {
 function stats(){
   const P = G.P, C = CLASSES[P.cls], L = P.lvl - 1, g = {}, A = P.attr || { for: 0, vit: 0, res: 0, sab: 0 }, CA = CLASS_ATTR[P.cls];
   for(const k of EQ_SLOTS){ const it = G.eq && G.eq[k]; if(!it || typeof it !== "object") continue; const st = itemStats(it); for(const s in st) g[s] = (g[s] || 0) + st[s]; }
+  const sb = setBonusStats(); for(const s in sb) g[s] = (g[s] || 0) + sb[s];
   const at = k => CA[k] + (A[k] || 0) + (g[k] || 0);
   const FOR = at("for"), VIT = at("vit"), RES = at("res"), SAB = at("sab");
   return applyBuffs({
@@ -34,14 +35,14 @@ function stats(){
     crit: Math.min(60, 8 + (P.cls === "arqueiro" ? 4 : 0) + (g.crit || 0)),
     critd: 60 + (g.critd || 0),
     aspd: Math.min(60, g.aspd || 0), mspd: Math.min(50, g.mspd || 0), steal: Math.min(25, g.steal || 0), dodge: Math.min(40, g.dodge || 0),
-    regen: g.regen || 0, luck: g.luck || 0, mpRegen: C.mpRegen + SAB * .06,
+    regen: g.regen || 0, luck: g.luck || 0, mpRegen: C.mpRegen + SAB * .06 + (g.mpr || 0), block: Math.min(45, g.block || 0), multi: Math.min(40, g.multi || 0), reflexo: !!g.reflexo,
     dmgMult: 1 + (g.dmg || 0), taken: 1 + (g.taken || 0), costMult: Math.max(.4, 1 + (g.cost || 0)),
     slots: (g.cap || 12) + (g.slots || 0) + ((typeof vipOwnedOrNull === "function" && vipOwnedOrNull() && vipOwnedOrNull().slots) || 0), sell: 1 + (g.sell || 0),
     revive: g.revive || 0, autoloot: !!g.autoloot, autosell: !!g.autosell, magnet: g.magnet || 1, eco: !!g.eco, thorns: g.thorns || 0
   }, P);
 }
 const xpNeed = l => Math.round(XP_BASE * Math.pow(l, XP_EXP));
-let XP_BASE = 24, XP_EXP = 1.65;
+let XP_BASE = 28, XP_EXP = 1.85;   // v0.22: subir de nível ficou ~2× mais lento do nível 8 em diante
 // Defesa reduz o dano em porcentagem (nunca zera): 20 de defesa ≈ -27%, 50 ≈ -48%
 const DEF_K = 55;
 function defMult(def){ return DEF_K / (DEF_K + Math.max(0, def)); }
@@ -51,7 +52,7 @@ function newPlayer(cls, name){
 }
 function starterGear(cls){
   const pre = { guerreiro: "g", arqueiro: "a", mago: "m" }[cls], mk = b => ({ u: uid(), b, r: 0, l: 1, a: [], nw: false });
-  return { arma: mk(pre + "_w1"), cabeca: null, corpo: mk(pre + "_b1"), botas: null, anel1: null, anel2: null, colar: null, mochila: mk("bag1") };
+  return { arma: mk(pre + "_w1"), mao: null, cabeca: null, corpo: mk(pre + "_b1"), botas: null, anel1: null, anel2: null, colar: null, mochila: mk("bag1") };
 }
 
 /* Inventário: pilhas {id, q} (poções, materiais) e equipamentos {eq: item}. Cada entrada ocupa 1 espaço. */
@@ -127,7 +128,7 @@ function loadGame(i = G.slot){
   const s = migrateSave(r.data); G.slot = i; G.timers = []; G.boss = null; G.tw = null;
   G.P = newPlayer(s.P.cls, cleanName(s.P.name)); Object.assign(G.P, s.P); G.P.name = cleanName(s.P.name);
   G.P.cds = {}; G.P.buffs = {}; G.P.bm = {}; ensureSkills(G.P);
-  G.inv = s.inv || []; G.eq = s.eq; G.story = s.story; migrateStory(G.story); G.playTime = s.play || 0; G.shop = s.shop || null;
+  G.inv = s.inv || []; G.eq = s.eq; if(G.eq && G.eq.mao === undefined) G.eq.mao = null; G.story = s.story; migrateStory(G.story); G.playTime = s.play || 0; G.shop = s.shop || null;
   G.pets = s.pets || []; G.petActive = s.petActive != null ? s.petActive : -1; G.pet = null;
   refreshHeroSprite();
   if(G.P.hp <= 0) G.P.hp = stats().maxHp;

@@ -7,6 +7,7 @@ function solidAt(x, y){
   if(tx < 0 || ty < 0 || tx >= A.w || ty >= A.h) return true;
   if(tx === THORN_X && A.id === "floresta" && thornsUp()) return true;
   if(G.gateSet && G.gateSet.size && G.gateSet.has(tx + "," + ty)) return true;
+  if(A.veil && !(G.story && G.story.c2 && G.story.c2.veil) && A.veil.some(v => v[0] === tx && v[1] === ty)) return true;
   return SOLID.has(A.map[ty][tx]);
 }
 function blocked(x, y, r){ return solidAt(x - r, y - r) || solidAt(x + r, y - r) || solidAt(x - r, y + r) || solidAt(x + r, y + r); }
@@ -24,7 +25,7 @@ function moveEnt(e, dx, dy){
 function loadArea(id, x, y, fromSave){
   const A = AREAS[id]; G.area = A;
   G.P.x = x; G.P.y = y; G.P.kx = G.P.ky = 0; G.P.downAt = 0; G.P.winT = 0; G.P.hurtT = 0; G.P.castT = 0; G.P.rollT = 0; G.P.trail = [];
-  G.enemies = []; G.hz = []; G.respawn = []; G.specT = 1; G.projs = []; G.drops = []; G.fx = []; G.parts = []; G.texts = []; G.boss = null; G.areas = []; G.minions = []; G.P.dash = null; G.P.charging = null;
+  G.enemies = []; G.hz = []; G.respawn = []; G.specT = 1; G.projs = []; G.drops = []; G.fx = []; G.parts = []; G.texts = []; G.boss = null; G.areas = []; G.minions = []; G.P.dash = null; G.P.charging = null; G.P.chg = null; G.P.combo = 0;
   $("bossbar").classList.add("hidden");
   G.npcs = A.npcs.filter(n => !n.req || n.req()).map(n => ({ ...n, x: 0, y: 0, hx: 0, hy: 0, r: 5, t: Math.random() * 3, tx: 0, ty: 0, cur: null, hidden: false }));
   placeNpcs(true);
@@ -37,6 +38,7 @@ function loadArea(id, x, y, fromSave){
   if(G.story && G.story.stage >= 1) G.timers.push({ t: 2.5, fn: () => { if(G.mode === "play") vipDailyLogin(); } });
   G.timers.push({ t: 3.4, fn: () => calAuto() });
   if(id === "torre") twEnter(); else G.tw = null;
+  if(G.cine){ const c = G.cine; G.cine = null; document.body.classList.remove("cine"); if(c.k === "outro" && c.done) c.done(); }
   teiasEnter(id, fromSave); evtEnter(id, fromSave);
   if(id === "mina") minaEnter(fromSave); else if(id === "toca"){ tocaReset(); if(!fromSave) G.timers.push({ t: 1.4, fn: () => toast("⚠️ Toca dos Goblins: recomendado nível 8 ou mais.") }); } else { G.dun = null; G.gateSet = null; }
   G.smoke = []; G.rareFx = []; G.slowT = 0; spawnLife(); spawnPetBody();

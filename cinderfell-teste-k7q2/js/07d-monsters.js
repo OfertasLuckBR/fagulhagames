@@ -36,7 +36,8 @@ function lvTierAtk(L){ return 1 + .085 * Math.pow(Math.max(0, L - 4), 1.1); }
 function eliteChanceFor(L){ return Math.min(.16, .06 + .012 * Math.max(0, L - 7)); }
 function setupMob(e, o){
   const d = e.d, base = d.lvl || 1, L = Math.max(base, o.lv || base), k = L - base, D = diff();
-  const tH = d.boss ? D.boss : lvTierHp(L) * D.hp, tA = d.boss ? D.bossAtk : lvTierAtk(L) * D.atk;
+  const BK = d.boss && !d.event ? 1.35 : 1;   // chefes da história: +35% de vida, +12% de dano
+  const tH = d.boss ? D.boss * BK : lvTierHp(L) * D.hp, tA = d.boss ? D.bossAtk * (BK > 1 ? 1.12 : 1) : lvTierAtk(L) * D.atk;
   e.lv = L; e.hp = e.maxHp = Math.round(d.hp * (1 + LV_STEP.hp * k) * tH); e.atk = Math.round(d.atk * (1 + LV_STEP.atk * k) * tA); e.def = d.def + Math.floor(k * .4) + (L >= 10 ? Math.floor((L - 8) / 2) : 0);
   e.xp = Math.round(d.xp * (1 + LV_STEP.xp * k) * (d.boss ? 1 : (1 + (lvTierHp(L) - 1) * .45)) * D.xp); e.goldK = (1 + LV_STEP.gold * k) * D.gold; e.sc = d.scale || 1;
   if(D.spd > 1 && !d.boss && e.spd) e.spd *= D.spd;
@@ -235,6 +236,11 @@ const MOB_AI = {
   besouro(e, dt, dT, T, ax, ay){ return MOB_AI.javali(e, dt, dT, T, ax, ay); },
   aranha(e, dt, dT, T, ax, ay){ return spiderLeap(e, dt, dT, T, ax, ay); },
   aranha_sombria(e, dt, dT, T, ax, ay){ return spiderLeap(e, dt, dT, T, ax, ay); },
+  viuva(e, dt, dT, T, ax, ay){
+    e.shootCd = (e.shootCd == null ? 2 : e.shootCd) - dt;
+    if(e.shootCd <= 0 && dT < 150 && !e.lp){ e.shootCd = rand(2.6, 3.4); const a0 = Math.atan2(ay, ax); for(let i = -2; i <= 2; i++) spitWeb(e, Math.cos(a0 + i * .22), Math.sin(a0 + i * .22), 130, .8); }
+    return spiderLeap(e, dt, dT, T, ax, ay);
+  },
   aranha_cuspe(e, dt, dT, T, ax, ay){
     e.shootCd -= dt; e.flip = ax < 0;
     if(e.shootCd <= 0 && dT < 170){ e.shootCd = rand(2, 2.8); e.spitT = .25; spitWeb(e, ax, ay, 125); }
@@ -307,7 +313,7 @@ function spiderLeap(e, dt, dT, T, ax, ay){
   return [ax, ay];
 }
 function spitWeb(e, ax, ay, sp, dmgK = 1){
-  G.projs.push({ x: e.x, y: e.y - 4, vx: ax * sp, vy: ay * sp, r: 4, own: "e", lv: e.lv, dmg: Math.round(e.atk * dmgK), life: 1.6, k: "web", onHit: () => { stunP(.45); slowP(1.6); floatText(G.P.x, G.P.y - 26, "Preso na teia!", "#ece6f4"); } });
+  G.projs.push({ x: e.x, y: e.y - 4, vx: ax * sp, vy: ay * sp, r: 4, own: "e", lv: e.lv, dmg: Math.round(e.atk * dmgK), life: 1.6, k: "web", onHit: () => { if(setOn("vesper", 4)){ floatText(G.P.x, G.P.y - 26, "A seda repele a teia!", "#dfe8ff"); return; } stunP(.45); slowP(1.6); floatText(G.P.x, G.P.y - 26, "Preso na teia!", "#ece6f4"); } });
   tone(700, .08, "sine", .03, -300);
 }
 function finishCast(e, T){
@@ -474,7 +480,7 @@ function drawMobInfo(e, fy, sc, bob){
   if(!show || e.boss) return;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "bold 5px sans-serif"; ctx.lineWidth = 1.5; ctx.strokeStyle = "#000";
-  const lab = e.champ ? "☠ " + e.champ + " · Nv " + e.lv : (e.elite ? "★ " + e.mods.map(m => ELITE_MODS[m].n).join(" ") + " · " : "") + "Nv " + e.lv, y = top - (e.cast ? 13 : 7);
+  const lab = e.champ ? "☠ " + e.champ + " · Nv " + e.lv : e.viuva ? "🕷️ Viúva Prateada · Nv " + e.lv : (e.elite ? "★ " + e.mods.map(m => ELITE_MODS[m].n).join(" ") + " · " : "") + "Nv " + e.lv, y = top - (e.cast ? 13 : 7);
   ctx.strokeText(lab, e.x, y); ctx.fillStyle = e.champ ? "#ff9a3c" : e.elite ? "#ffe066" : lvlColor(e.lv); ctx.fillText(lab, e.x, y);
 }
 function drawEliteAura(e){

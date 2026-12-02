@@ -16,7 +16,7 @@ function updateWeather(dt){
   const T = A.indoor ? [0, 0, 0, 0, 0] : { sol: [0, .05, .2, 0, 1], nublado: [0, .7, .45, 0, 0], chuva: [.75, .8, .55, .1, 0], vento: [0, .35, 1, 0, .6], neblina: [0, .3, .15, .9, 0], tempestade: [1, 1, .9, .3, 0] }[w.type];
   const k = Math.min(1, dt * .35);
   w.rain += (T[0] - w.rain) * k; w.cloud += (T[1] - w.cloud) * k; w.wind += (T[2] - w.wind) * k;
-  w.fog += (T[3] + (A.dark && !A.indoor ? .35 : 0) - w.fog) * k; w.sun += (T[4] - w.sun) * k;
+  w.fog += (T[3] + (A.dark && !A.indoor ? .35 : 0) + (A.webs && isNight() ? .55 : 0) - w.fog) * k; w.sun += (T[4] - w.sun) * k;
   w.flash = Math.max(0, w.flash - dt * 3);
   if(w.rain > .6 && G.mode === "play"){ w.thunderT -= dt; if(w.thunderT <= 0){ w.thunderT = w.type === "tempestade" ? rand(6, 14) : rand(16, 32); w.flash = 1; setTimeout(() => SFX.thunder(), rand(250, 1100)); } }
   const want = Math.floor(w.rain * (SET.eco ? 70 : 200) * clamp(W * H / 350000, .5, 1.3));

@@ -45,10 +45,12 @@ async function fbAdapter(){
     reset: e => A.sendPasswordResetEmail(auth, e),
     async upload(pack){ await F.setDoc(ref(auth.currentUser.uid), pack); },
     async download(){ const s = await F.getDoc(ref(auth.currentUser.uid)); return s.exists() ? s.data() : null; },
+    async rankPut(e){ if(auth.currentUser) await F.setDoc(F.doc(db, "ranking", auth.currentUser.uid), e); },
+    async rankTop(field, n){ const q = F.query(F.collection(db, "ranking"), F.orderBy(field, "desc"), F.limit(n)); const s = await F.getDocs(q); return s.docs.map(d => Object.assign({ uid: d.id }, d.data())); },
     async deleteAll(pass){
       const u = auth.currentUser;
       await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pass));
-      await F.deleteDoc(ref(u.uid)); await A.deleteUser(u);
+      await F.deleteDoc(ref(u.uid)); try{ await F.deleteDoc(F.doc(db, "ranking", u.uid)); }catch(e){} await A.deleteUser(u);
     }
   };
 }
@@ -66,6 +68,8 @@ function mockAdapter(){
     async reset(){ },
     async upload(pack){ const d = db(); d.docs[cur.uid] = pack; put(d); },
     async download(){ return db().docs[cur.uid] || null; },
+    async rankPut(e){ if(!cur) return; const d = db(); d.rank = d.rank || {}; d.rank[cur.uid] = e; put(d); },
+    async rankTop(field, n){ const r = db().rank || {}; return Object.entries(r).map(([uid, e]) => Object.assign({ uid }, e)).sort((a, b) => (b[field] || 0) - (a[field] || 0)).slice(0, n); },
     async deleteAll(p){ const d = db(), u = d.users[cur.email]; if(!u || u.p !== p) throw err("auth/invalid-credential"); delete d.docs[cur.uid]; delete d.users[cur.email]; put(d); setUser(null); }
   };
 }
@@ -91,10 +95,11 @@ const AUTH_ERR = {
 function authMsg(e){ return AUTH_ERR[e && e.code] || ("Erro: " + ((e && (e.code || e.message)) || "desconhecido")); }
 
 /* ---------- Sincronização ---------- */
+async function cloudRankSync(){ try{ if(CLOUD.adapter && CLOUD.user && CLOUD.adapter.rankPut){ const e = rankEntryFromPack(cloudPack()); if(e) await CLOUD.adapter.rankPut(e); } }catch(e){} }
 async function cloudUpload(silent){
   if(!CLOUD.adapter || !CLOUD.user || CLOUD.busy) return false;
   CLOUD.busy = true;
-  try{ await CLOUD.adapter.upload(cloudPack()); CLOUD.lastSync = Date.now(); store.set("cf_last_sync", CLOUD.lastSync); CLOUD.dirty = false; if(!silent) toast("☁️ Progresso salvo na nuvem!"); return true; }
+  try{ await CLOUD.adapter.upload(cloudPack()); CLOUD.lastSync = Date.now(); store.set("cf_last_sync", CLOUD.lastSync); CLOUD.dirty = false; cloudRankSync(); if(!silent) toast("☁️ Progresso salvo na nuvem!"); return true; }
   catch(e){ if(!silent) toast("☁️ " + authMsg(e)); return false; }
   finally{ CLOUD.busy = false; if(panelKind === "cloud") renderCloud(); }
 }

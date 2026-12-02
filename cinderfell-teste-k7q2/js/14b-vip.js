@@ -124,8 +124,8 @@ function renderVip(){
       return `<div class="srow"><span style="font-size:24px">${o.ic}</span><div class="nm"><b>${o.n}</b><span class="small muted">${o.d}</span></div>${own ? `<button class="btn ${on ? "" : "alt"} mini" data-act="vwear" data-k="${kind}" data-id="${id}">${on ? "Usando ✓" : "Usar"}</button>` : `<button class="btn mini" data-act="vown" data-k="${kind}" data-id="${id}" ${brasas() < o.b ? "disabled" : ""}>🔥 ${o.b}</button>`}</div>`; };
     body = `<div class="muted small">Só visual: não muda a força do herói.</div>
       <div class="sec">🛡️ Visual do herói</div>${Object.entries(SKINS).map(([id, o]) => row("skin", id, o)).join("")}${v.skin ? `<button class="btn alt mini" data-act="vwear" data-k="skin" data-id="">Voltar ao visual dos equipamentos</button>` : ""}
-      <div class="sec">✨ Auras</div>${Object.entries(AURAS).map(([id, o]) => row("aura", id, o)).join("")}${v.aura ? `<button class="btn alt mini" data-act="vwear" data-k="aura" data-id="">Sem aura</button>` : ""}
-      <div class="sec">🐾 Visual do pet</div>${Object.entries(PET_SKINS).map(([id, o]) => row("pskin", id, o)).join("")}${v.pskin ? `<button class="btn alt mini" data-act="vwear" data-k="pskin" data-id="">Pet normal</button>` : ""}`;
+      <div class="sec">✨ Auras</div>${Object.entries(AURAS).filter(([id, o]) => !o.sea || v.own["aura:" + id]).map(([id, o]) => row("aura", id, o)).join("")}${v.aura ? `<button class="btn alt mini" data-act="vwear" data-k="aura" data-id="">Sem aura</button>` : ""}
+      <div class="sec">🐾 Visual do pet</div>${Object.entries(PET_SKINS).map(([id, o]) => row("pskin", id, o)).join("")}${v.pskin ? `<button class="btn alt mini" data-act="vwear" data-k="pskin" data-id="">Pet normal</button>` : ""}${typeof cosVisualHtml === "function" ? cosVisualHtml() : ""}`;
   } else if(vipTab === "passe"){
     const on = passOn(), claimed = v.claim === dateKey();
     body = `<div class="qcard ${on ? "special" : ""}"><h4>👑 ${VIP_PASS.n}</h4>

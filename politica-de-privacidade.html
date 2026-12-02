@@ -35,6 +35,7 @@
 <tr><td>E-mail e senha</td><td>Só se você criar uma Conta na nuvem</td><td>Identificar sua conta e permitir o login</td><td>Firebase Authentication (Google). A senha é guardada pelo Firebase de forma criptografada; nós nunca a vemos.</td></tr>
 <tr><td>Identificador da conta (ID gerado automaticamente)</td><td>Só com Conta na nuvem</td><td>Ligar seu progresso à sua conta</td><td>Firebase (Google)</td></tr>
 <tr><td>Cópia do progresso (todos os slots, Brasas, itens visuais comprados, tempo de jogo)</td><td>Só com Conta na nuvem</td><td>Backup e recuperação em outro aparelho</td><td>Cloud Firestore (Google)</td></tr>
+<tr><td>Ranking público: nome do herói, classe, nível, andar recorde da Torre e vitórias contra o Arauto</td><td>Só com Conta na nuvem</td><td>Mostrar o ranking dentro do jogo. Esses dados ficam visíveis para outros jogadores (sem e-mail nem dados pessoais)</td><td>Cloud Firestore (Google)</td></tr>
 <tr><td>Histórico de compras no app (produto comprado, data, identificador da compra)</td><td>Só se você fizer uma compra</td><td>Entregar o que foi comprado e restaurar compras</td><td>Google Play e, se você tiver Conta na nuvem, junto do seu progresso</td></tr>
 <tr><td>Endereço IP e dados técnicos de conexão</td><td>Ao usar a Conta na nuvem</td><td>Segurança e prevenção de abuso, feitas automaticamente pelo Firebase</td><td>Firebase (Google)</td></tr>
 </table>
@@ -49,7 +50,7 @@
 
 <h2>5. Por quanto tempo guardamos</h2>
 <ul>
-<li>Dados da Conta na nuvem: enquanto a conta existir. Ao excluir a conta, o e-mail, o ID e o progresso na nuvem são apagados na hora.</li>
+<li>Dados da Conta na nuvem: enquanto a conta existir. Ao excluir a conta, o e-mail, o ID, o progresso na nuvem e a sua linha no ranking são apagados na hora.</li>
 <li>Progresso salvo no aparelho: fica até você apagar o save no jogo ou desinstalar o app.</li>
 <li>Registros de compra: o Google Play guarda os registros de pagamento conforme a política dele e as leis fiscais.</li>
 </ul>

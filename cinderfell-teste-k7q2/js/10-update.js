@@ -7,6 +7,8 @@ const joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
 
 function update(dt){
   G.playTime += dt;
+  // um chefe novo apareceu: cena de entrada (depois do diálogo, se houver)
+  if(G.boss && G.boss.boss && !G.boss.dead && G.boss !== G.cineBoss){ G.cineBoss = G.boss; startBossIntro(G.boss); return; }
   const P = G.P, A = G.area, C = CLASSES[P.cls];
   // timers
   for(const tm of G.timers) tm.t -= dt;
@@ -24,7 +26,7 @@ function update(dt){
   else { mx = 0; my = 0; }
   if(useMouse() && !P.dash){ const v = mouseDir(); P.face = v; if(Math.abs(v.x) > .1) P.flip = v.x < 0; }
   updatePlayerStatus(dt); if(G.mode !== "play") return;
-  const s = stats(), spd = C.spd * (1 + s.mspd / 100) * (P.charging ? .35 : 1) * playerSpdMul();
+  const s = stats(), spd = C.spd * (1 + s.mspd / 100) * (P.charging ? .35 : 1) * (P.chg ? .55 : 1) * playerSpdMul();
   if(!P.dash) moveEnt(P, (mx * spd + P.kx) * dt, (my * spd + P.ky) * dt);
   updateSkills(dt); updatePet(dt); tutUpdate(dt); skillTutUpdate(dt);
   P.kx -= P.kx * Math.min(1, dt * 10); P.ky -= P.ky * Math.min(1, dt * 10);
@@ -41,8 +43,8 @@ function update(dt){
   if(s.regen) P.hp = Math.min(s.maxHp, P.hp + s.regen * dt);
   if(P.fenixCd > 0) P.fenixCd -= dt;
   if(P.hp > s.maxHp) P.hp = s.maxHp;
-  if(input.atk && !P.dash && !P.charging && !findInteract()) playerAttack();
-  updateHazards(dt); updateRespawn(dt); updateRunes(); advanceClock(dt); updateQuestWorld(dt); updateFireworks(dt); updateToca(dt); updateTower(dt); updateAch(dt); updateMain(dt); updateEvt(dt); if(typeof updateMina === "function") updateMina(dt); enchParticles(); raidUpdate(); updateRuins(); updateAreaMusic(dt);
+  heroAttackInput(dt); updateHeroMoves(dt);
+  updateHazards(dt); updateRespawn(dt); updateRunes(); advanceClock(dt); updateQuestWorld(dt); updateFireworks(dt); updateToca(dt); updateTower(dt); updateAch(dt); updateMain(dt); updateEvt(dt); updateSea(dt); updateMerc(dt); updatePass(dt); if(typeof updateMina === "function") updateMina(dt); enchParticles(); raidUpdate(); updateRuins(); updateAreaMusic(dt);
 
   // saídas
   const tx = Math.floor(P.x / TS), ty = Math.floor(P.y / TS);
@@ -119,7 +121,7 @@ function update(dt){
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
     if(p.k === "fire" && Math.random() < .8) G.parts.push({ x: p.x, y: p.y, vx: rand(-15, 15), vy: rand(-15, 15), life: .3, max: .3, col: Math.random() < .5 ? "#ff9a3c" : "#ffe066", sz: 2 });
     if(p.k === "orb" && Math.random() < .5) G.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: .25, max: .25, col: "#c9a0ff", sz: 1.5 });
-    if(solidAt(p.x, p.y)){ if(p.k === "fire") explode(p.x, p.y, p.aoe, p.mult); else burst(p.x, p.y, 4, "#cccccc", 30); p.dead = true; continue; }
+    if(solidAt(p.x, p.y)){ if(p.k === "fire") explode(p.x, p.y, p.aoe, p.mult); else if(p.boom) magicBlast(p.x, p.y, p.boom, p.boomMult, p.col); else burst(p.x, p.y, 4, "#cccccc", 30); p.dead = true; continue; }
     if(p.own === "p"){
       for(const e of G.enemies){
         if(e.dead || (p.hitSet && p.hitSet.has(e))) continue;
@@ -129,12 +131,13 @@ function update(dt){
           if(p.petDmg){ if(p.aoe){ G.fx.push({ k: "boom", x: p.x, y: p.y, life: .25, max: .25, r: p.aoe }); for(const o of G.enemies) if(!o.dead && dist(o, p) < p.aoe + o.r) petHit(o, p.petDmg, 0, 0); } else petHit(e, p.petDmg, p.vx / sp, p.vy / sp); p.dead = true; break; }
           hitEnemy(e, p.mult, p.vx / sp, p.vy / sp, 70);
           if(p.fx && !e.dead) p.fx(e);
-          if(p.pierce) p.hitSet.add(e); else { p.dead = true; break; }
+          if(p.boom){ magicBlast(p.x, p.y, p.boom, p.boomMult, p.col, e); p.dead = true; break; }
+          if(p.pierce) p.hitSet.add(e); else if(p.pierceN > 0){ p.pierceN--; p.hitSet.add(e); } else { p.dead = true; break; }
         }
       }
     } else if(dist(p, P) < P.r + p.r){ const dd = hurtPlayer(p.dmg, p); if(dd && p.onHit) p.onHit(dd); p.dead = true; }
     else if(petAlive() && dist(p, G.pet) < G.pet.r + p.r){ hurtPet(p.dmg, p); p.dead = true; }
-    if(p.life <= 0 && !p.dead){ if(p.k === "fire") explode(p.x, p.y, p.aoe, p.mult); p.dead = true; }
+    if(p.life <= 0 && !p.dead){ if(p.k === "fire") explode(p.x, p.y, p.aoe, p.mult); else if(p.boom && p.own === "p") magicBlast(p.x, p.y, p.boom, p.boomMult, p.col); p.dead = true; }
   }
   G.projs = G.projs.filter(p => !p.dead);
   G.enemies = G.enemies.filter(e => !e.dead);

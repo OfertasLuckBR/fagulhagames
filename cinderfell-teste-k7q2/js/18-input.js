@@ -49,6 +49,8 @@ function holdBtn(id, down, up){
   el.addEventListener("pointerup", off); el.addEventListener("pointerleave", off); el.addEventListener("pointercancel", off);
 }
 holdBtn("btnAtk", () => { if(G.mode === "dialog"){ advanceDialog(); return; } if(G.mode !== "play") return; input.atk = true; action(); }, () => input.atk = false);
+holdBtn("btnDodge", () => { if(G.mode === "play") tryDodge(); });
+holdBtn("hbD", () => { if(G.mode === "play") tryDodge(); });
 holdBtn("petRev", () => { if(G.mode === "play") useItem("petisco"); });
 for(let i = 0; i < 4; i++) holdBtn("sk" + i, () => { if(G.mode === "play") useSkill(i); });
 holdBtn("btnHp", () => { if(G.mode === "play") usePotion("hp"); });
@@ -76,6 +78,7 @@ window.addEventListener("keydown", e => {
   if(G.mode === "play" && k === "escape"){ openPause(); return; }
   if(G.mode !== "play") return;
   if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === "Shift" && !e.repeat){ flashEl("hbD"); tryDodge(); return; }
   // Espaço / J / Enter: ataca (ou fala/abre se houver algo perto). F: só interage.
   if((k === " " || k === "enter") && !e.repeat){ input.atk = true; action(); e.preventDefault(); return; }
   if(k === "j"){ openJournal(); return; }

@@ -3,8 +3,8 @@
    PET: companheiro que luta, evolui por nível e usa armadura
    ========================================================= */
 const PET_TYPES = {
-  lobo:   { n: "Lobo", ic: "🐺", spr: ["petwolf", "petwolf", "petwolf2"], stages: ["Filhote de Lobo", "Lobo Jovem", "Lobo Ancestral"], role: "Ataque corpo a corpo", perk: "Mordidas rápidas e boa velocidade.", base: { hp: 30, atk: 4, def: 1 }, grow: { hp: 8, atk: 1.6, def: .5 }, spd: 88, atk: { k: "melee", cd: .9, range: 12 }, col: "#c8a070", how: "Resgate o filhote preso numa jaula dos goblins na Floresta Sombria." },
-  coruja: { n: "Coruja", ic: "🦉", spr: ["owl", "owl", "owl2"], stages: ["Corujinha", "Coruja Sábia", "Coruja Anciã"], role: "Suporte à distância", perk: "Puxa o loot de longe, aumenta a sorte e ilumina lugares escuros.", base: { hp: 20, atk: 2, def: .5 }, grow: { hp: 5, atk: .9, def: .3 }, spd: 96, atk: { k: "shot", cd: 1.4, range: 95 }, col: "#e8d8b8", fly: true, how: "Em breve: encontrada no Capítulo 2." },
+  lobo:   { n: "Lobo", ic: "🐺", spr: ["petwolf", "petwolf1", "petwolf2"], stages: ["Filhote de Lobo", "Lobo Jovem", "Lobo Ancestral"], role: "Ataque corpo a corpo", perk: "Mordidas rápidas e boa velocidade.", base: { hp: 30, atk: 4, def: 1 }, grow: { hp: 8, atk: 1.6, def: .5 }, spd: 88, atk: { k: "melee", cd: .9, range: 12 }, col: "#c8a070", how: "Resgate o filhote preso numa jaula dos goblins na Floresta Sombria." },
+  coruja: { n: "Coruja", ic: "🦉", spr: ["owl", "owl", "owl2"], stages: ["Corujinha", "Coruja Sábia", "Coruja Anciã"], role: "Suporte à distância", perk: "Puxa o loot de longe, aumenta a sorte e ilumina lugares escuros.", base: { hp: 20, atk: 2, def: .5 }, grow: { hp: 5, atk: .9, def: .3 }, spd: 96, atk: { k: "shot", cd: 1.4, range: 95 }, col: "#e8d8b8", fly: true, how: "Capítulo 2: solte a corujinha presa nas teias, no leste do Bosque das Teias, e ajude o Davi a cuidar dela." },
   dragao: { n: "Dragão", ic: "🐉", spr: ["dragon", "dragon", "dragon2"], stages: ["Dragãozinho", "Dragão Jovem", "Dragão das Sombras"], role: "Fogo à distância", perk: "Cospe bolas de fogo que explodem em área.", base: { hp: 24, atk: 5, def: .7 }, grow: { hp: 6, atk: 1.8, def: .4 }, spd: 78, atk: { k: "fire", cd: 1.6, range: 105 }, col: "#e74c3c", fly: true, how: "Choque o Ovo de Dragão que o Grukk guarda." },
   golem:  { n: "Golem", ic: "🗿", spr: ["golem", "golem", "golem2"], stages: ["Golem de Pedrinhas", "Golem de Pedra", "Golem Colossal"], role: "Tanque", perk: "Atrai os inimigos para si (provocação) e aguenta muito dano.", base: { hp: 50, atk: 3, def: 2 }, grow: { hp: 14, atk: 1.1, def: .9 }, spd: 62, atk: { k: "slam", cd: 1.4, range: 14 }, col: "#9aa3b0", how: "Em breve: despertado nas Minas de Cristal (Capítulo 3)." }
 };
@@ -139,8 +139,10 @@ function drawPet(){
   shadow(p.x, p.y + p.r, 4 * sc * (T.fly ? .7 : 1));
   const flipped = pd.type === "lobo" || pd.type === "dragao" ? p.flip : false;
   const pf = petFilter(); if(pf) ctx.filter = pf;
-  drawSpr(name, p.x + lunge, p.y + p.r + 1 + bob - fly, flipped, p.flash > 0, sc * CHAR_K, 1, fr, p.mv ? Math.sin(p.t * 12) * .05 : 0, 1, 1 + Math.sin(p.t * 3) * .03);
+  const prot = p.mv ? Math.sin(p.t * 12) * .05 : 0, pbr = 1 + Math.sin(p.t * 3) * .03;
+  drawSpr(name, p.x + lunge, p.y + p.r + 1 + bob - fly, flipped, p.flash > 0, sc * CHAR_K, 1, fr, prot, 1, pbr);
   if(pf) ctx.filter = "none";
+  const an = petArmorSpr(pd); if(an) drawSpr(an, p.x + lunge, p.y + p.r + 1 + bob - fly, flipped, p.flash > 0, sc * CHAR_K, 1, 0, prot, 1, pbr);
   drawPetGear(p, p.y + p.r + 1 + bob - fly, sc, fly);
   if(false && pd.armor){ const R = RAR[pd.armor.r], D = itemDef(pd.armor); ctx.fillStyle = D.col; ctx.fillRect(p.x - 3 * sc, p.y + p.r - 9 * sc - fly + bob, 6 * sc, 2 * sc); if(pd.armor.r >= 2 && Math.random() < .08) G.parts.push({ x: p.x + rand(-4, 4), y: p.y - 4 - fly, vx: 0, vy: -8, life: .5, max: .5, col: R.col, sz: 1 }); }
   const s = petStats(pd);

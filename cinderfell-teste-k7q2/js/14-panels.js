@@ -3,7 +3,7 @@
    PAINÉIS: MOCHILA (equipamento, itens, atributos) E LOJA
    ========================================================= */
 let bagTab = "eq", bagSel = null, discardArm = null, bagOpen = false;
-const SLOT_EMPTY = { arma: "⚔️", cabeca: "⛑️", corpo: "🥋", botas: "🥾", anel1: "💍", anel2: "💍", colar: "📿", mochila: "🎒" };
+const SLOT_EMPTY = { arma: "⚔️", mao: "🛡️", cabeca: "⛑️", corpo: "🥋", botas: "🥾", anel1: "💍", anel2: "💍", colar: "📿", mochila: "🎒" };
 const rarCls = it => "r" + it.r;
 const esc = s => String(s).replace(/[<>&"]/g, "");
 
@@ -50,7 +50,7 @@ function renderBag(){
       det = it ? `${eqHeader(it)}<div class="lines">${itemLines(it).join("<br>")}</div>${bagSel.slot !== "mochila" ? `<button class="btn alt" data-act="unequip" data-k="${bagSel.slot}">Desequipar</button>` : `<div class="muted small">Para trocar de mochila, equipe outra pela aba Itens.</div>`}` : `<div class="muted">Nada equipado em ${SLOT_NAMES[bagSel.slot]}.</div>`; }
     body = `<div class="charrow"><img src="${(SPR.hero || SPR[C.spr]).img.toDataURL()}"><div style="flex:1"><b>${esc(P.name)}</b> — ${C.nome} nível ${P.lvl}
       <div class="sgrid"><span>❤️ ${Math.ceil(P.hp)}/${s.maxHp}</span><span>💧 ${Math.floor(P.mp)}/${s.maxMp}</span><span>💰 ${P.gold}</span><span>⚔️ Ataque ${s.atk}</span><span>🛡️ Defesa ${s.def}</span><span>🎯 Crítico ${s.crit}%</span></div></div></div>
-      <div class="eqgrid">${EQ_SLOTS.map(slotBtn).join("")}</div><div class="detail">${det}</div>`;
+      <div class="eqgrid">${EQ_SLOTS.map(slotBtn).join("")}<button class="eqslot" data-act="lookopen"><span class="ph" style="opacity:.9">🎨</span><span class="lb">Aparência</span></button></div><div class="detail">${det}</div>`;
   } else if(bagTab === "inv"){
     const cells = G.inv.map((e, i) => {
       const sel = bagSel && bagSel.idx === i;
@@ -118,6 +118,7 @@ function equipFromInv(i, target){
     G.inv.pop(); G.eq[slot] = old; G.inv.splice(i, 0, e); SFX.deny(); toast("Não cabe: a mochila ficaria pequena demais para os seus itens."); return;
   }
   const s = stats(); G.P.hp = Math.min(G.P.hp, s.maxHp); G.P.mp = Math.min(G.P.mp, s.maxMp);
+  if(slot === "arma"){ const B = BASES[it.b], w = B && B.wt; G.story.wtUsed = G.story.wtUsed || []; if(w && !G.story.wtUsed.includes(w)) G.story.wtUsed.push(w); if(w && WT[w]) toast(`${WT[w].n}: ${WT[w].d}`); }
   refreshHeroSprite(); SFX.item(); bagSel = null; discardArm = null;
   if(it.uq && UNIQ[it.uq].cursed) toast("☠️ Você sente uma força sombria... +40% de dano, mas menos vida.");
 }
@@ -147,6 +148,7 @@ function shopRefresh(force){
 }
 let shopKind = "bento";
 const SHOP_TAVERN = ["pocao", "pocao_g", "eter", "petisco"];
+const SHOP_OLAVO = ["pocao_g", "eter", "petisco", "pocao"];
 const ROOM_PRICE = 15;
 function openShop(kind = "bento"){ shopKind = kind; $("toast").classList.add("bot"); G.mode = "panel"; panelKind = null; shopTab = "buy"; bagSel = null; shopRefresh(); renderShop(); $("panel").classList.remove("hidden"); }
 function renderShop(){
@@ -155,10 +157,11 @@ function renderShop(){
   if(shopTab === "buy"){
     const tav = shopKind === "taverna";
     if(tav){ const h = hourNow(), night = h >= 19 || h < 6;
-      rows += `<div class="sec">🛏️ Quarto</div><div class="srow"><span style="font-size:24px">🛏️</span><div class="nm"><b>Dormir até de manhã</b><span class="small muted">Recupera vida e mana, salva o jogo e acorda às 7h.${night ? "" : " (Só à noite: das 19h às 6h)"}</span></div><span class="pr">${(G.story.freeRoom || passOn()) ? "Grátis" : "💰 " + ROOM_PRICE}</span><button class="btn" data-act="sleep" ${(P.gold < ROOM_PRICE && !(G.story.freeRoom || passOn())) || !night ? "disabled" : ""}>Dormir</button></div>`; }
-    rows += `<div class="sec">🧪 Consumíveis</div>` + (tav ? SHOP_TAVERN : SHOP_BASIC).map(id => { const it = ITEMS[id];
+      const free = G.story.freeRoom || passOn(), poor = P.gold < ROOM_PRICE && !free;
+      rows += `<div class="sec">🛏️ Quarto <span class="muted small">(${free ? "grátis" : "💰 " + ROOM_PRICE}) · recupera vida e mana e salva o jogo</span></div>` + WAKE_TIMES.map(([h, lb]) => `<div class="srow"><span style="font-size:24px">🛏️</span><div class="nm"><b>Dormir e acordar ${lb.replace(/^\S+ /, "").toLowerCase()}</b><span class="small muted">${h === 21 ? "Para missões e monstros que só aparecem à noite." : h === 14 ? "Pula a manhã: lojas abertas e sol alto." : "Acorda cedo, com o dia todo pela frente."}</span></div><button class="btn" data-act="sleep" data-h="${h}" ${poor ? "disabled" : ""}>Dormir</button></div>`).join(""); }
+    rows += `<div class="sec">🧪 Consumíveis</div>` + (tav ? SHOP_TAVERN : shopKind === "olavo" ? SHOP_OLAVO : SHOP_BASIC).map(id => { const it = ITEMS[id];
       return `<div class="srow"><img class="ic" src="${iconURL(id)}"><div class="nm"><b>${it.n}</b>${statLine(id) || `<span class="muted small">${it.d}</span>`}${count(id) ? ` <span class="muted">(tem ${count(id)})</span>` : ""}</div><span class="pr">💰 ${priceBuy(it.p)}</span><button class="btn" data-act="buyc" data-id="${id}" ${P.gold < priceBuy(it.p) ? "disabled" : ""}>Comprar</button></div>`; }).join("");
-    if(!tav){
+    if(!tav && shopKind !== "olavo"){
     const bags = [["bag2", 1], ["bag3", 2]].map(([b, r]) => { const it = { u: "", b, r, l: 1, a: [] }, price = priceBuy(itemValue(it)), has = G.eq.mochila && BASES[G.eq.mochila.b].st.cap >= BASES[b].st.cap;
       return `<div class="srow ${rarCls(it)}"><img class="ic" src="${itemURL(it)}"><div class="nm"><b style="color:${RAR[r].col}">${BASES[b].n}</b>🎒 ${BASES[b].st.cap} espaços</div><span class="pr">💰 ${price}</span><button class="btn" data-act="buyb" data-b="${b}" data-r="${r}" ${P.gold < price || has ? "disabled" : ""}>${has ? "Já tem" : "Comprar"}</button></div>`; }).join("");
     rows += `<div class="sec">🎒 Mochilas</div>${bags}`;
@@ -177,7 +180,7 @@ function renderShop(){
       }).join("") : `<div class="muted">Nada para vender. Itens equipados não aparecem aqui.</div>`);
   }
   $("panel").innerHTML = `<div class="pbox">
-    <div class="phead"><span>${shopKind === "taverna" ? "🍺 Taverna do Javali Dourado" : shopKind === "pip" ? "🏪 Loja do Bento (turno do Pip)" : "🏪 Loja do Bento"}</span><span style="color:#ffe066">💰 ${P.gold}</span><button class="xbtn" data-act="close">✕</button></div>
+    <div class="phead"><span>${shopKind === "olavo" ? "🛒 Vendinha do Olavo" : shopKind === "taverna" ? "🍺 Taverna do Javali Dourado" : shopKind === "pip" ? "🏪 Loja do Bento (turno do Pip)" : "🏪 Loja do Bento"}</span><span style="color:#ffe066">💰 ${P.gold}</span><button class="xbtn" data-act="close">✕</button></div>
     <div class="tabs"><button data-act="stab" data-t="buy" class="${shopTab === "buy" ? "on" : ""}">Comprar</button><button data-act="stab" data-t="sell" class="${shopTab === "sell" ? "on" : ""}">Vender (${G.inv.length}/${s.slots})</button></div>
     ${rows}</div>`;
 }
@@ -214,13 +217,9 @@ $("panel").addEventListener("click", ev => {
     case "skbar": { const id = P.bar[i]; bagSel = id ? { sk: id } : { bar: i }; SFX.click(); renderBag(); return; }
     case "skput": { const id = el.dataset.id; if(!P.skills[id]) return; const old = P.bar.indexOf(id); if(old >= 0) P.bar[old] = P.bar[i] === id ? id : P.bar[i]; P.bar[i] = id; SFX.item(); renderBag(); return; }
     case "sleep": {
-      if(P.gold < ROOM_PRICE && !(G.story.freeRoom || passOn())){ SFX.deny(); return; }
-      if(!(G.story.freeRoom || passOn())) P.gold -= ROOM_PRICE; closePanel(); G.mode = "trans"; $("fade").style.opacity = 1; SFX.heal();
-      setTimeout(() => {
-        const st = G.story; if(hourNow() >= 7) st.day = (st.day || 1) + 1; st.clock = 7 * 60;
-        const s2 = stats(); P.hp = s2.maxHp; P.mp = s2.maxMp; clearPStatus(); placeNpcs(true); save();
-        $("fade").style.opacity = 0; G.mode = "play"; toast("🌅 Você dormiu bem. Bom dia! Vida e mana restauradas.");
-      }, 900);
+      const free = G.story.freeRoom || passOn();
+      if(P.gold < ROOM_PRICE && !free){ SFX.deny(); return; }
+      closePanel(); sleepUntil(+el.dataset.h || 7, free ? 0 : ROOM_PRICE);
       return;
     }
     case "buyc": { const it = ITEMS[el.dataset.id]; if(P.gold < priceBuy(it.p)){ SFX.deny(); return; } if(addItem(el.dataset.id, 1)){ bagFull(); return; } P.gold -= priceBuy(it.p); SFX.buy(); renderShop(); return; }

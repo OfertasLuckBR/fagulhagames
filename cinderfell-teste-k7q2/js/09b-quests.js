@@ -194,6 +194,7 @@ function giveReward(R, n){
   if(R.uq){ const it = genItem({ uq: R.uq, lv: Math.max(P.lvl, 3) }); giveEquip(it); parts.push(itemName(it)); }
   if(R.equip){ const it = genItem(Object.assign({ lv: P.lvl }, R.equip)); giveEquip(it); parts.push(itemName(it)); }
   if(R.flag) G.story[R.flag] = true;
+  if(R.pet && !(G.pets || []).some(p => p.type === R.pet)) G.timers.push({ t: 1.4, fn: () => addPet(R.pet) });
   if(parts.length) toast("🎁 Recebeu: " + parts.join(", "));
   if(R.xp) questXp(R.xp);
   if(R.rep) G.timers.push({ t: .7, fn: () => addRep(R.rep) });
@@ -330,7 +331,7 @@ function turnInDaily(){
   if(!dailyReady()) return;
   const d = daily(), D = dailyDef(), R = dailyReward();
   if(!d.sp && D.o.k === "have" && D.o.take) removeItem(D.o.id, D.o.n);
-  d.done = true; G.story.dailies = (G.story.dailies || 0) + 1;
+  d.done = true; G.story.dailies = (G.story.dailies || 0) + 1; achCount("dailyQ");
   G.timers.push({ t: 1.4, fn: () => addBrasas(d.sp ? 25 : 5, d.sp ? "missão especial concluída" : "missão diária concluída") });
   closePanel();
   const r2 = Object.assign({}, R); delete r2.rare;
@@ -394,7 +395,7 @@ function updateQuestWorld(dt){
 }
 // Fogos do Pip: à noite, na praça
 function updateFireworks(dt){
-  if(!G.story.fireworks || G.area.id !== "vila" || !isNight()) return;
+  if(!(G.story.fireworks || (typeof seaFireworks === "function" && seaFireworks())) || G.area.id !== "vila" || !isNight()) return;
   if(Math.random() < dt * .7){
     const x = rand(12, 19) * TS, y = rand(4, 9) * TS, col = pick(["#ff6b8a", "#ffe066", "#7df9ff", "#7cff9a", "#c9a0ff"]);
     G.timers.push({ t: .5, fn: () => { burst(x, y, 26, col, 70); if(inView(x, y)) tone(rand(500, 900), .2, "triangle", .02, -300); } });

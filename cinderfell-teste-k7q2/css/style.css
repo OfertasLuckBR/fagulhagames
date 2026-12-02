@@ -29,6 +29,8 @@ img.ic{image-rendering:pixelated;width:32px;height:32px}
 #btnAtk{right:0;bottom:0;width:88px;height:88px;font-size:36px!important;background:rgba(160,45,45,.75)!important}
 #btnHp{right:196px;bottom:4px;width:46px;height:46px;font-size:17px!important}
 #btnMp{right:196px;bottom:56px;width:46px;height:46px;font-size:17px!important}
+#btnDodge{right:150px;bottom:128px;width:50px!important;height:50px!important;background:rgba(40,70,110,.75)!important}
+body.canhoto #btnDodge{right:auto;left:150px}
 .dim{opacity:.4}
 #joy{position:fixed;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);left:calc(28px + env(safe-area-inset-left));bottom:calc(28px + env(safe-area-inset-bottom));pointer-events:none;z-index:11}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.5)}
@@ -174,7 +176,7 @@ body.canhoto #joy{left:auto;right:calc(28px + env(safe-area-inset-right))}
 .rb.badge{position:relative}
 .rb.badge::after{content:"";position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4d4d;border:2px solid #1a1328}
 .dot{font-style:normal;background:#ff4d4d;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:3px}
-.eqgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.eqgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
 .eqslot{position:relative;height:62px;border-radius:8px;border:2px solid #4a3c6b;background:#2a2040;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ccc;padding:2px}
 .eqslot.sel{background:#3a2d56;outline:2px solid #ffe066}
 .eqslot .ph{font-size:20px;opacity:.35}
@@ -351,3 +353,23 @@ body.pc #minimap::after{content:"M";position:absolute;left:4px;top:3px;font-size
 #rotate span{font-size:15px;color:#b8a890}
 @keyframes rotwig{50%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){body:not(.pc) #rotate{display:flex}}
+
+/* Cenas dos chefes: esconde a interface enquanto a câmera mostra o chefe */
+body.cine #hud > *:not(#areaName), body.cine #joy{opacity:0 !important;pointer-events:none;transition:opacity .25s}
+.setd{display:block;color:#8fa0b8;font-size:11px}.setd.on{color:#7cff9a;font-weight:bold}
+
+.wtd{color:#bfe8ff;font-size:11px}
+#seaPill{position:absolute;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(30,20,50,.88),rgba(60,30,70,.88));border:1px solid #e74c3c;border-radius:12px;padding:3px 12px;font-size:12px;font-weight:bold;color:#fff0f0;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap}
+.lkgrid{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.lklist{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+.lkopt{display:flex;gap:6px;align-items:center;text-align:left;padding:8px;border-radius:8px;border:2px solid #4a3c6b;background:#2a2040;color:#e8e0ff;font-size:12px}
+.lkopt span{font-size:18px}
+.lkopt.on{border-color:#ffe066;background:#3a2d56}
+.srow.mrare{border:1px solid #ffb52e;border-radius:8px;background:rgba(255,181,46,.08)}
+.plist{display:flex;flex-direction:column;gap:4px}
+.prow{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;align-items:stretch;opacity:.75}
+.prow.ok{opacity:1}
+.plv{display:flex;align-items:center;justify-content:center;background:#3a2d56;border-radius:6px;color:#ffe066}
+.pcell{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 7px;border-radius:7px;background:#2a2040;border:1px solid #4a3c6b}
+.pcell.prem{background:linear-gradient(90deg,#3a2a10,#4a3414);border-color:#c8a040}
+.pcell.got{opacity:.55}

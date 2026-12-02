@@ -33,6 +33,7 @@ function updateBoss(e, dt, d){
   if(e.type === "kharrak") return updateKharrak(e, dt, d);
   if(e.type === "vesper") return updateVesper(e, dt, d);
   if(e.type === "arauto") return updateArauto(e, dt, d);
+  if(e.d.sea) return updateSeaBoss(e, dt, d);
   if(e.type === "skarn") return updateSkarn(e, dt, d);
   if(e.type === "guardiao") return updateGuardian(e, dt, d);
   const P = G.P; e.timer -= dt;
@@ -104,6 +105,7 @@ function onBossDefeated(e){
   if(e.type === "kharrak") return onKharrakDefeated(e);
   if(e.type === "vesper") return onVesperDefeated(e);
   if(e.type === "arauto") return onArautoDefeated(e);
+  if(e.d.sea) return onSeaBossDefeated(e);
   for(let i = 0; i < 3; i++) addDrop(e.x, e.y, "item", "orbe");
   for(let i = 0; i < 2; i++) addDrop(e.x, e.y, "item", "orbe_chefe");
   const st = G.story; st.bossDead = true; st.stage = 4; G.boss = null; music.play("vitoria"); G.hz = [];

@@ -19,7 +19,8 @@ function loop(now){
     if(G.mode === "play" && G.slowT > 0) update(dt * .28);
     else if(G.mode === "play"){ if(G.hitStop > 0){ G.hitStop -= raw; update(dt * .12); } else update(dt); }
     else if(G.mode === "dialog"){ updateDialog(dt); updateFx(dt); }
-    if(G.area && !G.scene && ["play", "dialog", "panel", "trans"].includes(G.mode)){ updateWeather(dt); updateLife(dt); }
+    else if(G.mode === "cine") updateCine(dt);
+    if(G.area && !G.scene && ["play", "dialog", "panel", "trans", "cine"].includes(G.mode)){ updateWeather(dt); updateLife(dt); }
     updateAmbience(dt);
     render(); updateHUD(dt);
   }catch(err){ console.error(err); }

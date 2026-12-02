@@ -44,6 +44,8 @@ const ITEMS = {
   po_mariposa: { n: "Pó de Mariposa", t: "mat", p: 24, ic: ["potion", "#b0a0d0"], d: "Brilha no escuro. Não respire perto." },
   fio_prata: { n: "Fio de Prata", t: "chave", p: 0, ic: ["mat", "#dfe8ff"], d: "Um fio do Véu de Prata, tecido pela Dama Vésper. Ainda está morno, como se lembrasse de alguém." },
   chave_seda: { n: "Chave do Selo: Seda", t: "chave", p: 0, ic: ["medal", "#dfe8ff"], d: "A segunda Chave do Selo de Malgrath, tecida em prata. Vésper guardou-a por cem anos sem saber o que era." },
+  fio_luar: { n: "Fio de Luar", t: "mat", p: 120, ic: ["mat", "#e8ecff"], d: "Seda da Viúva Prateada. Brilha sozinha no escuro. Vale uma fortuna." },
+  manto_seda: { n: "Manto de Seda", t: "chave", p: 0, ic: ["mat", "#cfd8f0"], d: "Feito pela Mirela e pelo Davi. As teias do Ninho escorregam nele em vez de grudar." },
   brasa_eterna: { n: "Brasa Eterna", t: "mat", p: 90, ic: ["orb", "#ff7a2e"], d: "Caiu do Arauto das Cinzas. Nunca esfria. Vale muito para o Bento." },
   medalhao: { n: "Medalhão Sombrio", t: "chave", p: 0, ic: ["medal", "#6a32a0"], d: "Tem o selo de Malgrath. Pulsa com uma energia fria." }
 };
@@ -118,6 +120,8 @@ const EN = {
     desc: "Guarda a entrada do Ninho da Rainha. Investe como um aríete, se enterra e brota debaixo de você. Na carapaça, quase nada entra: espere ele se abrir.", sfx: "roar" },
   vesper:     { n: "Vésper, a Rainha das Teias", spr: "queen", hp: 11000, atk: 36, def: 8, spd: 40, r: 14, xp: 760, gold: [380, 460], aggro: 500, col: "#c8c0e0", boss: true, scale: 2.7, lvl: 16, drops: [],
     desc: "Já foi a Tecelã de Valtor. Cospe teias, salta de longe, sobe ao teto e cai em cima de você. Os sacos de ovos dela não param de chocar.", sfx: "roar" },
+  viuva:      { n: "Viúva Prateada", spr: "spiderV", hp: 150, atk: 20, def: 4, spd: 60, r: 7, xp: 120, gold: [30, 50], aggro: 160, col: "#dfe8ff", lvl: 16, eqc: 0, drops: [["seda", 1], ["fio_luar", 1]], fast: true, leap: true, scale: 1.35, rare: true,
+    desc: "Aparece só à noite no Bosque das Teias, e nem toda noite. Salta, cospe teia em leque e some na escuridão. Larga o Fio de Luar e, às vezes, o Anel da Viúva.", sfx: "hiss" },
   // ----- Evento: Arauto das Cinzas -----
   arauto:     { n: "Ignar, o Arauto das Cinzas", spr: "herald", hp: 760, atk: 12, def: 2, spd: 40, r: 12, xp: 120, gold: [120, 180], aggro: 500, col: "#ff7a2e", boss: true, scale: 2.4, lvl: 1, drops: [], event: true,
     desc: "Desce do céu em um meteoro às 12h e às 20h (horário de Brasília). Fica mais forte junto com você. Chuva de meteoros, anel de fogo e brasas vivas.", sfx: "roar" },

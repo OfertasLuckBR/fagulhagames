@@ -152,6 +152,7 @@ function onArautoDefeated(e){
   let msg = null;
   if(Math.random() < legCh){ G.timers.push({ t: .35, fn: () => dropEquip(e.x, e.y - 10, genItem({ r: 4, lv: L })) }); msg = "♛ Um item LENDÁRIO caiu do Arauto!"; }
   if(Math.random() < uqCh || (!E.uq && E.kills >= 5)){ E.uq = true; const uq = pick(["cinzas", "brasa"]); G.timers.push({ t: .6, fn: () => dropEquip(e.x, e.y + 12, genItem({ uq, lv: L })) }); msg = `✨ ${UNIQ[uq].n}! (só cai do Arauto)`; }
+  if(!E.setFirst || Math.random() < .35 * D.rar){ E.setFirst = true; G.timers.push({ t: .9, fn: () => { dropEquip(e.x + 14, e.y + 4, genSetItem("arauto", L)); msg = msg || "🔥 Peça do conjunto Cinzas do Arauto!"; } }); }
   addBrasas(3, "Arauto das Cinzas");
   achCount("arauto");
   G.shake = 12; burst(e.x, e.y, 90, "#ff7a2e", 200); haptic("success");
