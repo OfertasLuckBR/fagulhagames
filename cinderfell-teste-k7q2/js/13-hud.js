@@ -38,6 +38,7 @@ function updateHUD(dt){
   if(a !== lastAct){ $("btnAtk").textContent = a; lastAct = a; }
   updatePetHud(); updateMinimap(.08);
   if(G.boss) $("bossFill").style.width = Math.max(0, G.boss.hp / G.boss.maxHp * 100) + "%";
+  updateSoulsHud();
 }
 function objective(){
   const st = G.story;

@@ -26,7 +26,7 @@ function update(dt){
   else { mx = 0; my = 0; }
   if(useMouse() && !P.dash){ const v = mouseDir(); P.face = v; if(Math.abs(v.x) > .1) P.flip = v.x < 0; }
   updatePlayerStatus(dt); if(G.mode !== "play") return;
-  const s = stats(), spd = C.spd * (1 + s.mspd / 100) * (P.charging ? .35 : 1) * (P.chg ? .55 : 1) * playerSpdMul();
+  const s = stats(), spd = C.spd * (1 + s.mspd / 100) * (P.charging ? .35 : 1) * (P.chg ? .55 : 1) * (P.drinkT > 0 ? .4 : 1) * playerSpdMul();
   if(!P.dash) moveEnt(P, (mx * spd + P.kx) * dt, (my * spd + P.ky) * dt);
   updateSkills(dt); updatePet(dt); tutUpdate(dt); skillTutUpdate(dt);
   P.kx -= P.kx * Math.min(1, dt * 10); P.ky -= P.ky * Math.min(1, dt * 10);
@@ -43,7 +43,7 @@ function update(dt){
   if(s.regen) P.hp = Math.min(s.maxHp, P.hp + s.regen * dt);
   if(P.fenixCd > 0) P.fenixCd -= dt;
   if(P.hp > s.maxHp) P.hp = s.maxHp;
-  heroAttackInput(dt); updateHeroMoves(dt);
+  heroAttackInput(dt); updateHeroMoves(dt); updateSouls(dt);
   updateHazards(dt); updateRespawn(dt); updateRunes(); advanceClock(dt); updateQuestWorld(dt); updateFireworks(dt); updateToca(dt); updateTower(dt); updateAch(dt); updateMain(dt); updateEvt(dt); updateSea(dt); updateMerc(dt); updatePass(dt); if(typeof updateMina === "function") updateMina(dt); enchParticles(); raidUpdate(); updateRuins(); updateAreaMusic(dt);
 
   // saídas
@@ -129,7 +129,8 @@ function update(dt){
           if(p.k === "fire"){ explode(p.x, p.y, p.aoe, p.mult); p.dead = true; break; }
           const sp = Math.hypot(p.vx, p.vy) || 1;
           if(p.petDmg){ if(p.aoe){ G.fx.push({ k: "boom", x: p.x, y: p.y, life: .25, max: .25, r: p.aoe }); for(const o of G.enemies) if(!o.dead && dist(o, p) < p.aoe + o.r) petHit(o, p.petDmg, 0, 0); } else petHit(e, p.petDmg, p.vx / sp, p.vy / sp); p.dead = true; break; }
-          hitEnemy(e, p.mult, p.vx / sp, p.vy / sp, 70);
+          POST_NEXT = p.post || 0; hitEnemy(e, p.mult, p.vx / sp, p.vy / sp, 70);
+          if(p.focus && !p.fgot){ p.fgot = true; focusGain(p.focus); }
           if(p.fx && !e.dead) p.fx(e);
           if(p.boom){ magicBlast(p.x, p.y, p.boom, p.boomMult, p.col, e); p.dead = true; break; }
           if(p.pierce) p.hitSet.add(e); else if(p.pierceN > 0){ p.pierceN--; p.hitSet.add(e); } else { p.dead = true; break; }

@@ -21,14 +21,17 @@ const WT_DEF = { guerreiro: "espada", arqueiro: "arco", mago: "cajado" };
 function curWT(){ const it = G.eq && G.eq.arma, B = it && !it.uq && BASES[it.b]; return (B && B.wt) || WT_DEF[G.P.cls]; }
 const COMBO_WIN = .55;   // tempo para emendar o próximo golpe do combo
 
+/* postura e foco que o próximo golpe do herói dá (ver 07f-souls.js) */
+let HIT_POST = 4, HIT_FOCUS = 9, HIT_POW = 0;
 function meleeHit(v, reach, arc, mult, kb){
-  const P = G.P, ang = Math.atan2(v.y, v.x); let n = 0;
+  const P = G.P, ang = Math.atan2(v.y, v.x); let n = 0, first = null;
   for(const e of G.enemies){
     if(e.dead) continue;
     const d = dist(e, P); if(d > reach + e.r) continue;
     let da = Math.abs(Math.atan2(e.y - P.y, e.x - P.x) - ang); if(da > Math.PI) da = 2 * Math.PI - da;
-    if(da < arc || d < 10){ hitEnemy(e, mult, v.x, v.y, kb); n++; }
+    if(da < arc || d < 10){ POST_NEXT = HIT_POST; hitEnemy(e, mult, v.x, v.y, kb); n++; first = first || e; }
   }
+  if(n){ focusGain(HIT_FOCUS); impactFx(first.x, first.y - 6, HIT_POW); }
   return n;
 }
 /* Explosão mágica (orbe, cajado, golpe carregado) */
@@ -37,7 +40,9 @@ function magicBlast(x, y, r, mult, col = "#c9a0ff", skip){
   burst(x, y, Math.round(r * .8), col, r * 3.2); burst(x, y, 6, "#ffffff", r * 2);
   tone(180, .25, "sawtooth", .04, -90); noise(.2, .08, 0, "lowpass", 900);
   G.shake = Math.max(G.shake, r > 26 ? 4 : 2);
-  for(const e of G.enemies){ if(e.dead || e === skip) continue; const d = dist(e, { x, y }); if(d < r + e.r){ const a = Math.atan2(e.y - y, e.x - x); hitEnemy(e, mult, Math.cos(a), Math.sin(a), 120); } }
+  let hit = 0;
+  for(const e of G.enemies){ if(e.dead || e === skip) continue; const d = dist(e, { x, y }); if(d < r + e.r){ const a = Math.atan2(e.y - y, e.x - x); POST_NEXT = r > 30 ? 10 : 3; hitEnemy(e, mult, Math.cos(a), Math.sin(a), 120); hit++; } }
+  if(hit){ focusGain(FOCUS.blast); impactFx(x, y, r > 30 ? 3 : 1); }
 }
 function shoot(v, o){
   const P = G.P, sp = o.spd || 240, a = Math.atan2(v.y, v.x) + (o.da || 0), c = Math.cos(a), s = Math.sin(a);
@@ -45,16 +50,19 @@ function shoot(v, o){
   if(o.pierce){ p.pierce = true; p.hitSet = new Set(); }
   if(o.pierceN){ p.pierceN = o.pierceN; p.hitSet = new Set(); }
   if(o.boom){ p.boom = o.boom; p.boomMult = o.boomMult || .6; p.col = o.col; }
+  p.post = o.post !== undefined ? o.post : Math.max(2, Math.round(HIT_POST * .75)); p.focus = o.focus !== undefined ? o.focus : HIT_FOCUS;
   G.projs.push(p); return p;
 }
 
 /* ---------- Ataque normal com combo ---------- */
 function playerAttack(){
   const P = G.P, C = CLASSES[P.cls];
-  if(P.atkCd > 0 || playerStunned() || P.chg) return;
+  if(P.atkCd > 0 || playerStunned() || P.chg || P.drinkT > 0) return;
   const s = stats(), wt = curWT(), W = WT[wt] || WT[WT_DEF[P.cls]];
   if(G.t - (P.lastAtkT || -9) > (P.lastCd || 0) + COMBO_WIN) P.combo = 0;
   const step = P.combo || 0, fin = step === 2;
+  if(!P._eco && !staSpend(fin ? STA.finisher : STA.atk)) return;
+  HIT_POST = fin ? 9 : 4; HIT_FOCUS = fin ? FOCUS.fin : FOCUS.hit; HIT_POW = fin ? 2 : 1;
   P.combo = (step + 1) % 3; P.lastAtkT = G.t; if(fin) P.comboDone = true;
   P.atkCd = C.cd * W.cd * (fin ? 1.3 : 1) / (1 + s.aspd / 100); P.lastCd = P.atkCd; P.atkAnim = .18; P.atkStep = step;
   if(s.eco && !P._eco && Math.random() < .15) G.timers.push({ t: .13, fn: () => { const c = P.atkCd, cb = P.combo; P.atkCd = 0; P.combo = 0; P._eco = true; playerAttack(); P._eco = false; P.atkCd = c; P.combo = cb; floatText(P.x, P.y - 22, "Eco!", "#ffb52e"); } });
@@ -74,7 +82,7 @@ function playerAttack(){
         const cx = P.x + v.x * 16, cy = P.y + v.y * 16;
         G.fx.push({ k: "slash", x: P.x, y: P.y, ang, life: .18, max: .18, r: 22, w: 1.5, side });
         G.timers.push({ t: .06, fn: () => { G.fx.push({ k: "crack", x: cx, y: cy + 2, ang, life: .7, max: .7 }); G.fx.push({ k: "ring", x: cx, y: cy, life: .3, max: .3, r: 30, col: "#d8c8a8" }); burst(cx, cy, 16, "#b8a890", 90); G.shake = Math.max(G.shake, 4); tone(90, .3, "square", .06, -40); noise(.25, .1, 0, "lowpass", 600);
-          for(const e of G.enemies){ if(e.dead) continue; if(dist(e, { x: cx, y: cy }) < 28 + e.r){ const a = Math.atan2(e.y - cy, e.x - cx); hitEnemy(e, M, Math.cos(a), Math.sin(a), 190); } } } });
+          let hit = 0; for(const e of G.enemies){ if(e.dead) continue; if(dist(e, { x: cx, y: cy }) < 28 + e.r){ const a = Math.atan2(e.y - cy, e.x - cx); POST_NEXT = 11; hitEnemy(e, M, Math.cos(a), Math.sin(a), 190); hit++; } } if(hit){ focusGain(FOCUS.fin); impactFx(cx, cy, 2); } } });
         SFX.swing();
       } else {
         G.fx.push({ k: "slash", x: P.x, y: P.y, ang, life: .2, max: .2, r: 22, w: 1.45, side });
@@ -120,44 +128,48 @@ function heroAttackInput(dt){
   if(P.chg){
     if(G.t - P.chg.last > .25){ P.chg = null; return; }   // voltou de uma pausa ou diálogo: cancela
     P.chg.last = G.t;
-    if(!input.atk || P.chg.t >= CHG_FULL + .25){ releaseCharge(); return; }
+    if(!(P.chg.heavy ? input.heavy : input.atk) || P.chg.t >= CHG_FULL + .35){ releaseCharge(); return; }
     P.chg.t += dt;
     if(P.chg.t >= CHG_FULL && !P.chg.ready){
       P.chg.ready = true; tone(880, .15, "triangle", .06, 400); tone(1320, .2, "sine", .04, 0, .06);
       G.fx.push({ k: "ring", x: P.x, y: P.y + 2, life: .3, max: .3, r: 16, col: "#ffe066" });
-      if(!G.story.chgTip){ G.story.chgTip = true; toast("⚡ Golpe carregado! Solte o botão de ataque para disparar."); }
+      if(!G.story.chgTip){ G.story.chgTip = true; toast("💥 Golpe pesado pronto! Solte para disparar. Quanto mais esferas de foco (as bolinhas douradas), mais forte."); }
     }
     const a = Math.random() * 6.28, R = P.chg.ready ? 12 : 16;
     if(Math.random() < .6) G.parts.push({ x: P.x + Math.cos(a) * R, y: P.y - 4 + Math.sin(a) * R * .7, vx: -Math.cos(a) * 22, vy: -Math.sin(a) * 18, life: .35, max: .35, col: P.chg.ready ? "#ffe066" : "#ffffff", sz: 1.3 });
     return;
   }
-  if(!input.atk){ P.comboDone = false; return; }
+  if(!input.atk) return;
   if(P.dash || P.charging || findInteract()) return;
-  if(P.comboDone && P.atkCd <= 0 && !playerStunned()){ P.chg = { t: 0, last: G.t, ready: false }; P.comboDone = false; tone(220, .4, "sawtooth", .02, 500); return; }
   playerAttack();
 }
 function releaseCharge(){
   const P = G.P, c = P.chg; P.chg = null;
-  if(!c || c.t < CHG_FULL){ P.combo = 0; playerAttack(); return; }
+  if(!c || c.t < CHG_FULL){ P.combo = 0; if(!c || !c.heavy) playerAttack(); else { P.atkCd = 0; playerAttack(); } return; }
   const s = stats(), wt = curWT(), C = CLASSES[P.cls], W = WT[wt];
+  const orbs = focusOrbs(), HM = heavyMul(orbs);
+  staSpend(STA.heavy); P.focus = Math.max(0, P.focus - orbs * FOCUS.orb);
+  HIT_POST = 16 + orbs * 14; HIT_FOCUS = 0; HIT_POW = 2 + orbs;
+  if(orbs){ floatText(P.x, P.y - 30, ["", "Foco I", "Foco II", "FOCO III!"][orbs], "#ffd27a", true); G.punch = Math.max(G.punch || 0, .04 + orbs * .03); inkSplash(P.x, P.y - 6, 10 + orbs * 8); }
   P.atkCd = C.cd * 1.1; P.lastCd = P.atkCd; P.combo = 0; P.atkAnim = .18; P.chgFx = .35;
   G.hitStop = Math.max(G.hitStop || 0, .05); haptic("medium"); achCount("charged");
   if(typeof cosChgBurst === "function") cosChgBurst(P.x, P.y, 30);
   if(P.cls === "guerreiro"){
-    const R = wt === "lanca" ? 46 : wt === "machado" ? 38 : 34, M = wt === "machado" ? 3.4 : 3;
+    const R = (wt === "lanca" ? 46 : wt === "machado" ? 38 : 34) + orbs * 4, M = (wt === "machado" ? 3.4 : 3) * HM;
     P.castT = .4; P.castId = "giro";
     G.fx.push({ k: "spin", x: P.x, y: P.y, life: .3, max: .3, r: R }); G.fx.push({ k: "ring", x: P.x, y: P.y, life: .35, max: .35, r: R + 4, col: "#ffe066" });
     burst(P.x, P.y, 24, "#ffffff", 120); G.shake = Math.max(G.shake, 4); SFX.swing(); tone(330, .3, "sawtooth", .05, -200);
-    for(const e of G.enemies){ if(e.dead) continue; const d = dist(e, P); if(d < R + e.r){ const a = Math.atan2(e.y - P.y, e.x - P.x); hitEnemy(e, M, Math.cos(a), Math.sin(a), 200); } }
+    let hit = null; for(const e of G.enemies){ if(e.dead) continue; const d = dist(e, P); if(d < R + e.r){ const a = Math.atan2(e.y - P.y, e.x - P.x); POST_NEXT = HIT_POST; hitEnemy(e, M, Math.cos(a), Math.sin(a), 200); hit = hit || e; } }
+    if(hit) impactFx(hit.x, hit.y - 6, HIT_POW);
   } else if(P.cls === "arqueiro"){
     const v = aim(C.range * 1.6);
-    if(wt === "besta"){ for(const da of [-.22, -.11, 0, .11, .22]) shoot(v, { spd: 360, mult: 1.5, k: "bolt", pierceN: 2, da }); tone(200, .2, "square", .06, -100); }
-    else { shoot(v, { spd: 420, mult: 3.6, k: "barrow", pierce: true, life: 1, r: 5 }); noise(.25, .15, 0, "bandpass", 1500); tone(1400, .2, "triangle", .07, -900); }
+    if(wt === "besta"){ for(const da of [-.22, -.11, 0, .11, .22]) shoot(v, { spd: 360, mult: 1.5 * HM, k: "bolt", pierceN: 2, da, post: Math.round(HIT_POST / 3), focus: 0 }); tone(200, .2, "square", .06, -100); }
+    else { shoot(v, { spd: 420, mult: 3.6 * HM, k: "barrow", pierce: true, life: 1, r: 5, post: HIT_POST, focus: 0 }); noise(.25, .15, 0, "bandpass", 1500); tone(1400, .2, "triangle", .07, -900); }
     G.shake = Math.max(G.shake, 3);
   } else {
     const v = aim(C.range * 1.4);
-    if(wt === "varinha"){ for(let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2; shoot({ x: Math.cos(a), y: Math.sin(a) }, { spd: 210, mult: 1.2, k: "spark", r: 3, life: .6 }); } tone(1500, .3, "sine", .05, -600); burst(P.x, P.y, 20, "#bfe8ff", 90); }
-    else { const p = shoot(v, { spd: wt === "orbe" ? 110 : 150, mult: 1.4, k: "korb", r: 8, life: 1.3, boom: wt === "orbe" ? 44 : 34, boomMult: wt === "orbe" ? 2.2 : 1.8, col: "#e6d0ff" }); tone(120, .5, "sawtooth", .05, 160); }
+    if(wt === "varinha"){ for(let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2; shoot({ x: Math.cos(a), y: Math.sin(a) }, { spd: 210, mult: 1.2 * HM, k: "spark", r: 3, life: .6, post: Math.round(HIT_POST / 3), focus: 0 }); } tone(1500, .3, "sine", .05, -600); burst(P.x, P.y, 20, "#bfe8ff", 90); }
+    else { const p = shoot(v, { spd: wt === "orbe" ? 110 : 150, mult: 1.4 * HM, k: "korb", r: 8, life: 1.3, boom: wt === "orbe" ? 44 : 34, boomMult: (wt === "orbe" ? 2.2 : 1.8) * HM, col: "#e6d0ff", post: HIT_POST, focus: 0 }); tone(120, .5, "sawtooth", .05, 160); }
   }
 }
 
@@ -175,6 +187,8 @@ function tryDodge(){
     const f = useMouse() ? mouseDir() : P.face; v = { x: -f.x, y: -f.y };
   }
   const s = stats();
+  staInit(P); if(P.exh || P.sta < STA.minDodge){ staSpend(99); return; }
+  staSpend(STA.dodge);
   P.chg = null;
   P.dash = { vx: v.x * 265, vy: v.y * 265, t: .2, T: .2, dodge: true, hit: new Set() };
   if(Math.abs(v.x) > .1) P.flip = v.x < 0;
@@ -190,7 +204,8 @@ function perfectDodge(){
   const P = G.P, s = stats();
   if(P.perfDone) return; P.perfDone = true;
   P.dodgeCd = 0; P.buffs.roll = 2; P.bm.roll = s.reflexo ? .9 : .5;
-  G.slowT = Math.max(G.slowT || 0, .35);
+  G.slowT = Math.max(G.slowT || 0, .2); focusGain(FOCUS.perfect); P.sta = Math.min(staMax(), P.sta + 15);
+  if(G.boss && dist(G.boss, P) < 90) postureAdd(G.boss, 10);
   floatText(P.x, P.y - 26, "Esquiva perfeita!", "#9ad0ff", true);
   G.fx.push({ k: "ring", x: P.x, y: P.y, life: .35, max: .35, r: 22, col: "#9ad0ff" });
   tone(1568, .15, "sine", .05, 0); tone(2093, .25, "sine", .04, 0, .06);

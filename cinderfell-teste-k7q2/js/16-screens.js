@@ -165,5 +165,5 @@ function playerDie(){
   G.mode = "dead"; const lost = Math.floor(G.P.gold * .2); G.P.gold -= lost;
   SFX.hurt(); tone(200, .8, "sawtooth", .08, -150, .2); vibrate(250); music.play(null);
   setTimeout(() => showScreen(`<div class="cut"><h1 style="color:#ff6b6b">Você foi derrotado...</h1><p>Você acorda na vila, cuidado pela Curandeira Lia.<br>Perdeu ${lost} de ouro.</p></div><div class="menu"><button class="btn" data-act="wake">Levantar</button></div>`,
-    ev => { if(!ev.target.closest("[data-act]")) return; SFX.click(); const s = stats(); G.P.hp = s.maxHp; G.P.mp = s.maxMp; enterPlay(); loadArea("vila", 8.5 * TS, 19.6 * TS); }), 700);
+    ev => { if(!ev.target.closest("[data-act]")) return; SFX.click(); const s = stats(); G.P.hp = s.maxHp; G.P.mp = s.maxMp; gourdRefill(true); G.P.focus = 0; enterPlay(); loadArea("vila", 8.5 * TS, 19.6 * TS); }), 700);
 }

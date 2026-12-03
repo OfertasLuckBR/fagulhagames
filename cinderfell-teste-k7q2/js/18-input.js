@@ -19,7 +19,7 @@ cv.addEventListener("pointerdown", e => {
   if(G.mode !== "play") return;
   if(PC && e.pointerType === "mouse"){
     const r = cv.getBoundingClientRect(); mouse.sx = e.clientX - r.left; mouse.sy = e.clientY - r.top; mouse.in = true;
-    if(e.button === 2){ interactOnly(); return; }
+    if(e.button === 2){ if(!interactOnly()) heavyDown(); return; }
     if(e.button === 0){ mouse.down = true; input.atk = true; action(); }
     return;
   }
@@ -50,12 +50,14 @@ function holdBtn(id, down, up){
 }
 holdBtn("btnAtk", () => { if(G.mode === "dialog"){ advanceDialog(); return; } if(G.mode !== "play") return; input.atk = true; action(); }, () => input.atk = false);
 holdBtn("btnDodge", () => { if(G.mode === "play") tryDodge(); });
+holdBtn("btnHeavy", () => heavyDown(), () => heavyUp());
+holdBtn("hbR", () => heavyDown(), () => heavyUp());
 holdBtn("hbD", () => { if(G.mode === "play") tryDodge(); });
 holdBtn("petRev", () => { if(G.mode === "play") useItem("petisco"); });
 for(let i = 0; i < 4; i++) holdBtn("sk" + i, () => { if(G.mode === "play") useSkill(i); });
-holdBtn("btnHp", () => { if(G.mode === "play") usePotion("hp"); });
+holdBtn("btnHp", () => { if(G.mode === "play") drinkGourd(); });
 for(let i = 0; i < 4; i++) holdBtn("hb" + i, () => { if(G.mode === "play") useSkill(i); });
-holdBtn("hbQ", () => { if(G.mode === "play") usePotion("hp"); });
+holdBtn("hbQ", () => { if(G.mode === "play") drinkGourd(); });
 holdBtn("hbE", () => { if(G.mode === "play") usePotion("mp"); });
 holdBtn("btnMp", () => { if(G.mode === "play") usePotion("mp"); });
 holdBtn("btnBag", () => { if(G.mode === "play") openBag(); else if(G.mode === "panel") closePanel(); });
@@ -87,7 +89,8 @@ window.addEventListener("keydown", e => {
   const skk = { "1": 0, "2": 1, "3": 2, "4": 3, k: 0, l: 1, u: 2, o: 3 }[k];
   if(skk != null){ if(!e.repeat){ flashBtn(skk); useSkill(skk); } return; }
   const dig = /^Digit([1-4])$/.exec(e.code || ""); if(dig && !e.repeat){ const i = +dig[1] - 1; flashBtn(i); useSkill(i); return; }
-  if(k === "q" && !e.repeat){ flashEl("hbQ"); usePotion("hp"); return; }
+  if(k === "q" && !e.repeat){ flashEl("hbQ"); drinkGourd(); return; }
+  if(k === "r" && !e.repeat){ flashEl("hbR"); heavyDown(); return; }
   if(k === "e" && !e.repeat){ flashEl("hbE"); usePotion("mp"); return; }
   if(k === "i" || k === "b" || k === "tab"){ e.preventDefault(); openBag(); }
   if(k === "m"){ openMap(); }
@@ -98,7 +101,9 @@ window.addEventListener("keyup", e => {
   if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if(KEYMAP[e.key]) input[KEYMAP[e.key]] = false;
   const k = e.key.toLowerCase(); if((k === " " || k === "enter") && !mouse.down) input.atk = false;
+  if(k === "r") heavyUp();
 });
+window.addEventListener("pointerup", e => { if(e.pointerType === "mouse" && e.button === 2) heavyUp(); });
 window.addEventListener("blur", () => { for(const k in input) input[k] = false; mouse.down = false; });
 function flashEl(id){ const b = $(id); if(!b) return; b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 120); }
 function flashBtn(i){ flashEl((PC ? "hb" : "sk") + i); }

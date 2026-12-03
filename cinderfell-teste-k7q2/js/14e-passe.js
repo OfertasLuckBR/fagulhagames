@@ -13,7 +13,7 @@ const PASS_WEEKLY = [
   { k: "kills",   n: "Derrote 200 monstros",                   need: 200, pts: 150 },
   { k: "elites",  n: "Derrote 15 monstros de elite",           need: 15,  pts: 150 },
   { k: "perfect", n: "Faça 15 esquivas perfeitas",             need: 15,  pts: 150 },
-  { k: "charged", n: "Solte 25 golpes carregados",             need: 25,  pts: 120 },
+  { k: "charged", n: "Solte 25 golpes pesados",                need: 25,  pts: 120 },
   { k: "champs",  n: "Derrote 3 Campeões da Torre",            need: 3,   pts: 150 },
   { k: "arauto",  n: "Vença o Arauto das Cinzas 2 vezes",      need: 2,   pts: 200 },
   { k: "dly",     n: "Vença o Desafio do Dia 3 vezes",         need: 3,   pts: 200 },
@@ -105,7 +105,7 @@ function passHtml(){
   return `<div class="qcard special"><h4>🎟️ Temporada ${S.n + 1} · nível ${L}/${PASS.levels}</h4>
       <div class="bar bxp"><i style="width:${L >= PASS.levels ? 100 : into / PASS.per * 100}%"></i></div>
       <div class="small muted">${L >= PASS.levels ? "Passe completo!" : `${into}/${PASS.per} pontos para o nível ${L + 1}`} · Acaba em ${days} dia(s). Pontos: entrar no dia (+25), monstros (+1, até ${PASS.killCap} por dia), chefes (+30), Arauto e chefes de época (+50) e as missões da semana.</div>
-      ${B.prem ? `<div class="up small">🏅 Trilha de Ouro ativa nesta temporada.</div>` : `<div class="small">Trilha de Ouro: Brasas, um equipamento lendário, rastro, efeito do golpe carregado, comemoração de vitória e o visual completo <b>${OUTFITS[PASS_ROT[S.n % 4]].n}</b>.</div>
+      ${B.prem ? `<div class="up small">🏅 Trilha de Ouro ativa nesta temporada.</div>` : `<div class="small">Trilha de Ouro: Brasas, um equipamento lendário, rastro, efeito do golpe pesado, comemoração de vitória e o visual completo <b>${OUTFITS[PASS_ROT[S.n % 4]].n}</b>.</div>
       <button class="btn" data-act="pbuy">${priceLabel(PASS_PROD)}</button> <button class="btn alt" data-act="pbuyb" ${brasas() < PASS_PROD.b ? "disabled" : ""}>🔥 ${PASS_PROD.b}</button>`}</div>
     <div class="sec">📅 Missões da semana <span class="muted small">(mudam toda segunda)</span></div>${wk}
     <div class="sec">Recompensas <span class="muted small">Grátis · Ouro</span></div><div class="plist">${rows.join("")}</div>`;

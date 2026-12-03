@@ -95,7 +95,7 @@ function render(){
   if(G.scene){ drawScene(); return; }
   const A = G.area, P = G.P;
   if(!A || !P) return;
-  const CZ = G.cine ? G.cine.zoom || 1 : 1, S = SCALE * DPR * CZ, vw = cv.width / S, vh = cv.height / S, mw = A.w * TS, mh = A.h * TS, t = G.t, w = G.wx;
+  const CZ = (G.cine ? G.cine.zoom || 1 : 1) * (1 + (G.punch || 0)), S = SCALE * DPR * CZ, vw = cv.width / S, vh = cv.height / S, mw = A.w * TS, mh = A.h * TS, t = G.t, w = G.wx;
   const FX = G.cine ? G.cine.fx : P.x, FY = G.cine ? G.cine.fy : P.y;
   let cx = mw < vw ? (mw - vw) / 2 : clamp(FX - vw / 2, 0, mw - vw);
   let cy = mh < vh ? (mh - vh) / 2 : clamp(FY - vh / 2, 0, mh - vh);
@@ -344,6 +344,7 @@ function render(){
     ctx.strokeStyle = "rgba(200,220,255,.5)"; for(const sp of w.spl){ ctx.beginPath(); ctx.ellipse(sp.x, sp.y, (0.22 - sp.t) * 30 + 1, (0.22 - sp.t) * 8 + .5, 0, 0, 7); ctx.stroke(); }
   }
   if(w.flash > .5){ ctx.fillStyle = `rgba(235,240,255,${(w.flash - .5) * .7})`; ctx.fillRect(0, 0, W, H); }
+  drawCineVignette();
   if(typeof drawSeaScreen === "function") drawSeaScreen();
   drawCineScreen();
 }
@@ -385,7 +386,7 @@ function drawPlayer(){
     ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-2, -3); ctx.lineTo(-1, 0); ctx.lineTo(-2, 3); ctx.closePath(); ctx.fill(); ctx.restore();
   }
   drawSpr(SPR.hero ? "hero" : C.spr, P.x, P.y + P.r + 1 + bob - (P.lz || 0), P.flip, false, CHAR_K, (blink ? .35 : 1) * PO.alpha, fr, rot + PO.rot, sx * PO.sx, sy * PO.sy);
-  if(PO.lie < .5){ drawOffhand(P, bob, true); drawHeroWeapon(P, atk, bob); }
+  if(PO.lie < .5){ drawOffhand(P, bob, true); if(P.drinkT > 0) drawGourdSip(P, bob); else drawHeroWeapon(P, atk, bob); }
   ctx.restore();
   drawPlayerStatus();
 }

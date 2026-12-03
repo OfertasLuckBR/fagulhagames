@@ -94,8 +94,8 @@ function talkTo(n, knocked, skipQ){
       return say([[nm, n.id === "brom" ? pick(["Bem-vindo à Taverna do Javali Dourado! Aberta dia e noite.", "Ensopado quente, poções e uma cama macia. Do que precisa?"]) : pick(["Madrugada tranquila... Precisa de algo?", "Meu pai, o Brom, está dormindo. Eu cuido da taverna agora!"])]], () => openShop("taverna"));
     case "lia":
       return say([[nm, knocked ? "Hmm... ferido a essa hora? Entre, entre, deixe-me ver isso." : "Venha, deixe-me cuidar dos seus ferimentos..."]], () => {
-        const s = stats(); P.hp = s.maxHp; P.mp = s.maxMp; SFX.heal(); burst(P.x, P.y, 18, "#7cff9a", 60);
-        save(); toast("Vida e mana restauradas. Jogo salvo!");
+        const s = stats(); P.hp = s.maxHp; P.mp = s.maxMp; SFX.heal(); burst(P.x, P.y, 18, "#7cff9a", 60); gourdRefill(true);
+        save(); toast("Vida, mana e cabaça restauradas. Jogo salvo!"); openGourd();
       });
     case "rui":
       return st.stage >= 3

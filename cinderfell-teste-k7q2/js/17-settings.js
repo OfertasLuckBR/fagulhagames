@@ -2,7 +2,7 @@
 /* =========================================================
    CONFIGURAÇÕES, PAUSA E AJUDA
    ========================================================= */
-const VERSION = "0.27.0";
+const VERSION = "0.28.0";
 const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto", gfx: "hd", zoom: "normal", diff: "normal" };
 const SET = Object.assign({}, SET_DEF, store.get("eldoria_settings", {}));
 // migra o "mudo" da versão antiga
@@ -109,8 +109,13 @@ function openHelp(){
       <p>Os 4 botões em volta do ataque são suas <b>habilidades</b> (gastam mana e têm tempo de recarga). Escolha quais ficam em cada botão na mochila, aba <b>✨ Habilidades</b>. Elas sobem de nível quanto mais você usa. <b>❤️</b> e <b>💧</b> bebem poções. <b>💨</b> rola para desviar. <b>🎒</b> abre a mochila e <b>⚙️</b> pausa o jogo.</p>
 
       <h4>⚔️ Combate</h4>
-      <p><b>Combo:</b> ataques em sequência formam um combo de 3 golpes; o 3º é mais forte (os pontinhos amarelos embaixo do herói mostram o combo). <b>Golpe carregado:</b> depois do 3º golpe, continue segurando o ataque até o anel embaixo do herói encher e solte (se continuar segurando, ele dispara sozinho): o guerreiro gira acertando tudo em volta, o arqueiro dispara um tiro que atravessa todos e o mago lança uma esfera que explode.</p>
+      <p><b>Combo:</b> ataques em sequência formam um combo de 3 golpes; o 3º é mais forte (os pontinhos amarelos embaixo do herói mostram o combo). <b>Golpe pesado:</b> veja "Combate pesado" logo abaixo.</p>
       <p><b>Esquiva:</b> ${PC ? "Shift" : "o botão 💨"} faz o herói rolar na direção em que anda (parado, rola para trás). Enquanto rola, nada acerta você. Se um golpe passar durante o rolamento, é uma <b>esquiva perfeita</b>: o tempo desacelera, a esquiva recarrega na hora e o próximo golpe causa +50% de dano.</p>
+      <h4>🔥 Combate pesado</h4>
+      <p><b>Fôlego</b> (barra amarela embaixo da mana): atacar, rolar e o golpe pesado gastam fôlego, que volta sozinho quando você para. Sem fôlego, você não ataca nem rola até recuperar um pouco.</p>
+      <p><b>Foco</b> (as 3 esferas douradas): cada golpe que acerta enche um pouco; a esquiva perfeita enche bastante. O <b>golpe pesado</b> (${PC ? "segure R ou o botão direito do mouse" : "segure o botão 💥"} e solte quando o anel encher) gasta todas as esferas e fica muito mais forte com elas: com 3 esferas, causa quase o triplo do dano.</p>
+      <p><b>Postura</b>: chefes, campeões e elites têm uma barra amarela de equilíbrio. Golpes fortes, o golpe pesado e esquivas perfeitas enchem a barra; cheia, o inimigo fica <b>atordoado</b> por uns segundos e leva +60% de dano.</p>
+      <p><b>Cabaça</b> (${PC ? "Q" : "botão 🍶"}): goles de cura limitados. Ela enche de novo quando você descansa: Pedras Rúnicas, fogueiras, quarto da taverna, com a Lia ou ao voltar depois de cair. A Lia aumenta os goles e deixa o remédio mais forte. Sem goles, o botão usa as poções da mochila.</p>
       <h4>🎉 Eventos e novidades</h4>
       <p><b>Épocas especiais</b> (datas reais): Natal e Ano Novo (1/12 a 6/1), Carnaval, Páscoa, Festa Junina (10/6 a 10/7) e Halloween (24/10 a 2/11). A vila ganha decoração, 7 presentes aparecem escondidos todo dia (Pedraverde, Campos do Leste e Floresta Sombria) e um chefe da época desce nos Campos do Leste às 15h e às 21h (30 min). Troque as fichas na barraca da praça por visuais exclusivos.</p>
       <p><b>Zarek, o Mercador Viajante:</b> aparece um dia sim, um dia não, das 10h às 22h, cada vez num lugar. Vende por ouro equipamentos bons e, com pouca chance, algo raro (lendário, único, peça de conjunto ou Ovo de Dragão).</p>

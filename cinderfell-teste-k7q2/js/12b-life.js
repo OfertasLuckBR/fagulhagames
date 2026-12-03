@@ -36,7 +36,7 @@ function sleepMenu(where, cost = 0){
 function sleepUntil(h, cost = 0){
   const P = G.P, st = G.story;
   if(cost){ if(P.gold < cost){ SFX.deny(); toast("💰 Ouro insuficiente."); return; } P.gold -= cost; }
-  G.mode = "trans"; $("fade").style.opacity = 1; SFX.heal();
+  G.mode = "trans"; $("fade").style.opacity = 1; SFX.heal(); gourdRefill(true);
   setTimeout(() => {
     const now = clockMin(); let target = h * 60;
     if(target <= now + 20) st.day = (st.day || 1) + 1;   // já passou dessa hora hoje: acorda amanhã
@@ -177,7 +177,7 @@ function drawRune(r){
 }
 function openRunes(cur){
   if(G.boss){ toast("A magia da pedra não funciona durante uma batalha contra chefe!"); SFX.deny(); return; }
-  G.mode = "panel"; SFX.magic();
+  G.mode = "panel"; SFX.magic(); gourdRefill(); G.P.sta = staMax();
   const list = runeList();
   const rows = list.map(r => {
     const here = r.id === cur.id, on = runeOn(r.id);
