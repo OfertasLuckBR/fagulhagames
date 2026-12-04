@@ -12,7 +12,7 @@ function raidCheck(){
   if(G.area.id !== "vila" || st.stage !== 2 || st.raid) return;
   G.raid = true;
   for(const n of G.npcs){ n.hidden = true; n.path = null; }
-  const spots = [[10, 10.6], [14, 13], [20, 11], [24, 9], [17, 7.5], [9, 16]];
+  const spots = [[10, 10.6], [14, 13], [20, 11], [24, 9], [17, 7.5], [10.5, 18]];
   spots.forEach(([x, y], i) => {
     const e = spawnEnemy(i === 5 ? "goblin_arq" : "goblin", x * TS, y * TS, { lv: 5, minion: true, elite: false });
     e.hp = e.maxHp = Math.round(e.maxHp * .6); e.atk = Math.round(e.atk * .65); e.xp = Math.round(e.xp * .7); e.raid = true; e.aggro = true;

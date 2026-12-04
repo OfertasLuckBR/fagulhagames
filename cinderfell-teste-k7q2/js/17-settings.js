@@ -2,7 +2,7 @@
 /* =========================================================
    CONFIGURAÇÕES, PAUSA E AJUDA
    ========================================================= */
-const VERSION = "0.29.0";
+const VERSION = "0.29.1";
 const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto", gfx: "hd", zoom: "normal", diff: "normal" };
 const SET = Object.assign({}, SET_DEF, store.get("eldoria_settings", {}));
 // migra o "mudo" da versão antiga

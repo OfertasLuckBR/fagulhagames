@@ -60,7 +60,22 @@ function spawnEnemy(type, x, y, o = {}){
   const e = { type, d, x, y, r: d.r, hp: d.hp, maxHp: d.hp, atk: d.atk, def: d.def, spd: d.spd, aggroR: d.aggro, ranged: !!d.ranged, boss: !!d.boss,
     kx: 0, ky: 0, t: Math.random() * 5, atkCd: 0.6, flash: 0, wt: 0, wd: { x: 0, y: 0 }, shootCd: rand(1, 2), strafe: Math.random() < .5 ? 1 : -1, flip: false, aggro: false };
   setupMob(e, o);
+  if(!d.fly && G.area && blocked(e.x, e.y, e.r)){ const f = freeSpot(e.x, e.y, e.r); if(f){ e.x = f.x; e.y = f.y; } }
   G.enemies.push(e); return e;
+}
+/* Lugar livre mais perto (monstro nunca nasce dentro de parede, casa ou árvore) */
+function freeSpot(x, y, r){
+  for(let ring = 1; ring <= 8; ring++){
+    let best = null, bd = 1e9;
+    for(let i = -ring; i <= ring; i++) for(let j = -ring; j <= ring; j++){
+      if(Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+      const nx = x + i * TS * .5, ny = y + j * TS * .5;
+      if(blocked(nx, ny, r + 1)) continue;
+      const dd = i * i + j * j; if(dd < bd){ bd = dd; best = { x: nx, y: ny }; }
+    }
+    if(best) return best;
+  }
+  return null;
 }
 
 function changeArea(to, sx, sy){
