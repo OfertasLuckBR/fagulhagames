@@ -138,7 +138,7 @@ function renderMonument(sel){
   }
   openPanel("monument", `<div class="pbox" style="max-width:560px">
     <div class="phead"><span>🗿 Monumento dos Antigos</span><button class="xbtn" data-act="close">✕</button></div>
-    <div class="muted small" style="margin-bottom:6px">Fortalece a ${ENCH_WPN[P.cls].toLowerCase()} do ${CLASSES[P.cls].nome}: o encantamento fica no herói, então vale para qualquer arma que você usar.</div>${body}</div>`);
+    <div class="muted small" style="margin-bottom:6px">Fortalece a ${ENCH_WPN[P.cls].toLowerCase()} ${P.sex === "f" ? "da" : "do"} ${clsName(P.cls, P.sex)}: o encantamento fica no herói, então vale para qualquer arma que você usar.</div>${body}</div>`);
   G.mode = "panel";
 }
 let monSel = null;

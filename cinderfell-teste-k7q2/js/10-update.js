@@ -26,8 +26,11 @@ function update(dt){
   else { mx = 0; my = 0; }
   if(useMouse() && !P.dash){ const v = mouseDir(); P.face = v; if(Math.abs(v.x) > .1) P.flip = v.x < 0; }
   updatePlayerStatus(dt); if(G.mode !== "play") return;
-  const s = stats(), spd = C.spd * (1 + s.mspd / 100) * (P.charging ? .35 : 1) * (P.chg ? .55 : 1) * (P.drinkT > 0 ? .4 : 1) * playerSpdMul();
-  if(!P.dash) moveEnt(P, (mx * spd + P.kx) * dt, (my * spd + P.ky) * dt);
+  const s = stats(), spd = C.spd * 1.08 * (1 + s.mspd / 100) * (P.charging ? .35 : 1) * (P.chg ? .55 : 1) * (P.drinkT > 0 ? .4 : 1) * playerSpdMul();
+  // aceleração curta (arranca rápido, freia com um leve deslize): ágil, mas com peso
+  const ka = Math.min(1, dt * (P.moving ? 22 : 16)); P.svx = (P.svx || 0) + (mx * spd - (P.svx || 0)) * ka; P.svy = (P.svy || 0) + (my * spd - (P.svy || 0)) * ka;
+  if(Math.abs(P.svx) + Math.abs(P.svy) < .5){ P.svx = 0; P.svy = 0; }
+  if(!P.dash) moveEnt(P, (P.svx + P.kx) * dt, (P.svy + P.ky) * dt); else { P.svx = 0; P.svy = 0; }
   updateSkills(dt); updatePet(dt); tutUpdate(dt); skillTutUpdate(dt);
   P.kx -= P.kx * Math.min(1, dt * 10); P.ky -= P.ky * Math.min(1, dt * 10);
   for(const n of G.npcs){ if(n.hidden) continue; const d = dist(n, P), min = P.r + 6; if(d < min && d > 0){ const push = (min - d); const nx = (P.x - n.x) / d, ny = (P.y - n.y) / d; if(!blocked(P.x + nx * push, P.y + ny * push, P.r)){ P.x += nx * push; P.y += ny * push; } } }
@@ -100,7 +103,9 @@ function update(dt){
     let spd = e.spd * (e.slow > 0 ? .5 : 1) * (e.led > 0 ? 1.2 : 1); if(e.d.slime) spd *= Math.sin(e.t * 6) > 0 ? 1.5 : .15;
     if(Math.abs(ex) > .05 && !e.ranged && !e.d.fly) e.flip = ex < 0;
     if(e.d.fly && !engaged) flyMove(e, ex * spd * dt, ey * spd * dt);
-    if(Math.abs(e.kx) + Math.abs(e.ky) > .5 || !e.d.fly) moveEnt(e, (e.d.fly ? 0 : ex * spd) * dt + e.kx * dt, (e.d.fly ? 0 : ey * spd) * dt + e.ky * dt);
+    let tvx = e.d.fly ? 0 : ex * spd * 1.06, tvy = e.d.fly ? 0 : ey * spd * 1.06;
+    if(!e.d.slime && !e.d.fly){ const ka = Math.min(1, dt * (e.d.heavy ? 5 : e.d.fast ? 14 : 10)); e.svx = (e.svx || 0) + (tvx - (e.svx || 0)) * ka; e.svy = (e.svy || 0) + (tvy - (e.svy || 0)) * ka; tvx = e.svx; tvy = e.svy; }
+    if(Math.abs(e.kx) + Math.abs(e.ky) > .5 || !e.d.fly) moveEnt(e, tvx * dt + e.kx * dt, tvy * dt + e.ky * dt);
     if(!e.chg) e.mv = Math.abs(e.x - ox) + Math.abs(e.y - oy) > .05;
     e.kx -= e.kx * Math.min(1, dt * 10); e.ky -= e.ky * Math.min(1, dt * 10);
     const TT = engaged && e.tgt ? e.tgt : P, dTT = TT === P ? d : dist(e, TT);

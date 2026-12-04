@@ -14,7 +14,7 @@ function resize(){
   SCALE = Math.max(2 * DPR, Math.round(DPR * Math.min(W, H) / (TS * tiles))) / DPR;
 }
 function drawSpr(name, x, fy, flip, flash, sc = 1, alpha = 1, frame = 0, rot = 0, sx = 1, sy = 1){
-  const s = SPR[name], f = Math.min(frame, s.frames.length - 1), img = flash ? s.whites[f] : s.frames[f], w = s.w * sc, h = s.h * sc;
+  const s = SPR[name], f = frame < s.frames.length ? frame : 0, img = flash ? s.whites[f] : s.frames[f], w = s.w * sc, h = s.h * sc;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(x), Math.round(fy));
   if(rot) ctx.rotate(rot);
   ctx.scale(flip ? -sx : sx, sy);
@@ -175,6 +175,7 @@ function render(){
   for(const o of list) o.f();
 
   // projéteis
+  drawProjTrails();
   for(const p of G.projs){
     if(drawProjNew(p)) continue;
     if(p.k === "arrow" || p.k === "earrow" || p.k === "parrow" || p.k === "barrow"){
@@ -227,13 +228,7 @@ function render(){
   // efeitos
   for(const f of G.fx){
     const k = f.life / f.max;
-    if(f.k === "slash"){
-      const w = f.w || 1.1, sd = f.side || 1, sw = (1 - k) * .5 * sd;   // o corte "varre" de um lado para o outro
-      ctx.strokeStyle = `rgba(255,255,255,${k})`; ctx.lineWidth = f.big ? 4 : 3;
-      ctx.beginPath(); ctx.arc(f.x, f.y - 2, f.r, f.ang - w + sw, f.ang + w + sw); ctx.stroke();
-      ctx.strokeStyle = f.big ? `rgba(255,224,102,${k * .8})` : `rgba(200,230,255,${k * .6})`; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(f.x, f.y - 2, f.r - 4, f.ang - w * .82 + sw, f.ang + w * .82 + sw); ctx.stroke();
-    } else if(f.k === "thrust"){
+    if(f.k === "slash"){ drawSlash2(f, k);    } else if(f.k === "thrust"){
       const c = Math.cos(f.ang), sn = Math.sin(f.ang), L = f.r * (1.15 - k * .3);
       ctx.strokeStyle = `rgba(255,255,255,${k})`; ctx.lineWidth = f.big ? 3.5 : 2.2; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(f.x + c * 8, f.y - 3 + sn * 8); ctx.lineTo(f.x + c * L, f.y - 3 + sn * L); ctx.stroke();
@@ -267,6 +262,7 @@ function render(){
       if(Math.random() < .3) G.parts.push({ x: f.x + rand(-4, 4), y: f.y - rand(4, 12), vx: 0, vy: -24, life: .5, max: .5, col: "rgba(255,255,255,.8)", sz: 1.2 });
     } else if(f.k === "pillar"){
       const a = Math.min(1, k * 2) * .5, w2 = 10 + (1 - k) * 6; const g = ctx.createLinearGradient(0, f.y - 90, 0, f.y); g.addColorStop(0, "rgba(255,230,120,0)"); g.addColorStop(1, `rgba(255,230,120,${a})`); ctx.fillStyle = g; ctx.fillRect(f.x - w2 / 2, f.y - 90, w2, 92);
+    } else if(drawFxMore(f, k)){
     } else if(f.k === "drip"){
       ctx.strokeStyle = `rgba(200,225,255,${k * .7})`; ctx.lineWidth = .6; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (1.4 - k), f.r * .5 * (1.4 - k), 0, 0, 7); ctx.stroke();
     }
@@ -354,23 +350,17 @@ function questMark(x, y){
   ctx.fillStyle = "#ffe066"; ctx.fillRect(Math.round(x - 1), Math.round(yy - 5), 2, 5); ctx.fillRect(Math.round(x - 1), Math.round(yy + 1), 2, 1.5);
 }
 function drawNpc(n){
-  const t = G.t, ph = n.x * .07;
-  const fr = n.moving ? (Math.floor(t * 6 + ph) % 2 ? 1 : 2) : 0;
-  const bob = n.moving ? -Math.abs(Math.sin((t * 6 + ph) * Math.PI)) : 0;
-  const br = n.moving ? 1 : 1 + Math.sin(t * 2.6 + ph) * .03;
+  const g = npcMotion(n);
   shadow(n.x, n.y + n.r, 5);
-  drawSpr(n.spr, n.x, n.y + n.r + 1 + bob, n.flip, false, (n.sc || 1) * CHAR_K, 1, fr, n.moving ? Math.sin((t * 6 + ph) * Math.PI) * .05 : 0, 2 - br, br);
+  drawSpr(n.spr, n.x, n.y + n.r + 1 + g.bob, n.flip, false, (n.sc || 1) * CHAR_K, 1, g.fr, g.rot, g.sx, g.sy);
   const qm = questMarkFor(n); if(qm) drawQuestMark(n.x, n.y - 16, qm);
   npcActions(n);
 }
 function drawPlayer(){
-  const P = G.P, C = CLASSES[P.cls], t = G.t, ph = (P.walkT || 0) * 6;
-  const fr = P.moving ? (Math.floor(ph) % 2 ? 1 : 2) : 0;
-  const bob = P.moving ? -Math.abs(Math.sin(ph * Math.PI)) * 1.3 : 0;
-  const rot = P.moving ? Math.sin(ph * Math.PI) * .07 : 0;
-  let sy = P.moving ? 1 : 1 + Math.sin(t * 3) * .03, sx = 2 - sy;
+  const P = G.P, C = CLASSES[P.cls], t = G.t;
+  const g = heroMotion(P), fr = g.fr, bob = g.bob, rot = g.rot;
+  let sx = g.sx, sy = g.sy;
   const atk = P.atkAnim > 0 ? 1 - P.atkAnim / .18 : -1;
-  if(atk >= 0){ const k = Math.sin(atk * Math.PI); sx = 1 + k * .1; sy = 1 - k * .08; }
   const blink = P.inv > 0 && Math.floor(t * 20) % 2 === 0;
   shadow(P.x, P.y + P.r, 5.5);
   const PO = heroPose(P);
@@ -386,7 +376,7 @@ function drawPlayer(){
     ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-2, -3); ctx.lineTo(-1, 0); ctx.lineTo(-2, 3); ctx.closePath(); ctx.fill(); ctx.restore();
   }
   drawSpr(SPR.hero ? "hero" : C.spr, P.x, P.y + P.r + 1 + bob - (P.lz || 0), P.flip, false, CHAR_K, (blink ? .35 : 1) * PO.alpha, fr, rot + PO.rot, sx * PO.sx, sy * PO.sy);
-  if(PO.lie < .5){ drawOffhand(P, bob, true); if(P.drinkT > 0) drawGourdSip(P, bob); else drawHeroWeapon(P, atk, bob); }
+  if(PO.lie < .5){ drawOffhand(P, bob, true); if(P.drinkT > 0) drawGourdSip(P, bob); else { drawHeroWeapon(P, atk, bob); drawWeaponTrail(P); } }
   ctx.restore();
   drawPlayerStatus();
 }
@@ -396,20 +386,19 @@ function drawEnemy(e){
   shadow(e.x, e.y + e.r, (e.d.fly ? 3 : 5) * sc);
   drawEliteAura(e);
   let sx = 1, sy = 1, rot = 0, fr = 0, bob = 0, alpha = 1;
+  const MO = enemyMotion(e);
   if(e.d.ghost) alpha = .62 + Math.sin(G.t * 4 + e.x) * .15;
   const hq = e.hitT > 0 ? e.hitT / .14 : 0; if(hq > 0) e.hitT -= G.dtR || .016;
   if(e.chg && e.chg.st === "prep"){ ctx.strokeStyle = "rgba(255,50,50,.4)"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + e.chg.vx * 110, e.y + e.chg.vy * 110); ctx.stroke(); }
   if(e.d.dummy){ rot = e.flash > 0 ? Math.sin(G.t * 45) * .25 : 0; }
-  else if(e.d.fly){ sx = 1 + Math.sin(t * 22) * .28; bob = -7 + Math.sin(t * 4) * 2; if(e.swoop) rot = (e.swoop.vx < 0 ? -1 : 1) * .3; }
-  else if(e.d.slime){ const k = Math.sin(t * 6); sy = 1 + k * .14; sx = 1 - k * .1; bob = -Math.max(0, k) * 2.5; }
+  else if(e.d.fly){ sx = 1 + Math.sin(t * 22) * .28; bob = -7 + Math.sin(t * 4) * 2; rot = MO.rot; if(e.swoop) rot = (e.swoop.vx < 0 ? -1 : 1) * .3; }
+  else if(e.d.slime){ sy = MO.sy; sx = MO.sx; bob = MO.bob; rot = MO.rot; }
   else {
-    const spd = e.d.fast || e.chg ? 11 : 7;
-    if(e.mv){ fr = Math.floor(t * spd) % 2 ? 1 : 2; bob = -Math.abs(Math.sin(t * spd * Math.PI)) * (e.d.fast ? 1.5 : 1); rot = Math.sin(t * spd * Math.PI) * .06; }
+    ({ fr, bob, rot, sx, sy } = MO);
     if(e.chg && e.chg.st === "prep"){ rot = Math.sin(G.t * 40) * .08; }
     if(e.cast){ sy = 1 + Math.sin(G.t * 12) * .05; }
     if(e.collapse > 0){ sy = .4 + Math.max(0, .6 - e.collapse) ; sx = 1.3; rot = 0; fr = 0; }
     if(e.throwAnim > 0){ rot = (e.flip ? 1 : -1) * .25 * Math.sin((e.throwAnim / .3) * Math.PI); }
-    else { sy = 1 + Math.sin(t * 3) * .035; sx = 2 - sy; }
     if(e.boss){
       if(e.st === "slamWind"){ const k = 1 - Math.max(0, e.timer) / .9; sy = 1 - k * .18; sx = 1 + k * .12; }
       if(e.st === "charge"){ rot = (e.cdir.x < 0 ? -1 : 1) * .18; }
@@ -427,10 +416,12 @@ function drawEnemy(e){
   if(e.wob) rot = e.wob;
   if(e.rot) rot = e.rot;
   if(e.spitT > 0){ sy *= 1.12; sx *= .9; }
+  if(MO.dx || MO.dy){ ctx.save(); ctx.translate(MO.dx, MO.dy); }
   const EG = sprGeo(e.x, fy + bob, sc * CHAR_K, e.flip);
   drawEnemyBack(e, EG);
   drawSpr(e.d.spr, e.x, fy + bob, e.flip, flash, sc * CHAR_K, alpha, fr, rot, sx, sy);
   drawEnemyGear(e, EG);
+  if(MO.dx || MO.dy) ctx.restore();
   if(e.type === "xama"){ // cajado com orbe
     const hx = e.x + (e.flip ? -6 : 6) * sc, hy = fy + bob - 10 * sc;
     ctx.fillStyle = "#6b3e1f"; ctx.fillRect(hx - .5, hy - 4, 1.2, 12);
@@ -522,6 +513,7 @@ function drawHeroWeapon(P, atk, bob){
   const poly = (pts, c, o) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); if(o){ ctx.strokeStyle = "#1a1424"; ctx.lineWidth = 1; ctx.stroke(); } ctx.fillStyle = c; ctx.fill(); };
   const chg = P.chg ? Math.min(1, P.chg.t / CHG_FULL) : 0, fin = atk >= 0 && P.atkStep === 2;
   let tipX = 0, tipY = -12;
+  const BASE = ctx.getTransform();
   ctx.save(); ctx.translate(Math.round(hx), Math.round(hy)); if(P.flip) ctx.scale(-1, 1); ctx.scale(K, K);
   if(P.cls === "guerreiro"){
     if(wt === "lanca"){
@@ -630,6 +622,7 @@ function drawHeroWeapon(P, atk, bob){
   }
   // reflexo das melhorias (+3 em diante): um brilho que passa pela arma
   if(L.up >= 3){ const ph = (t * .8) % 2.2; if(ph < 1){ ctx.globalAlpha = .7 * Math.sin(ph * Math.PI); px(tipX - 1, tipY + (1 - ph) * 10 - 2, 2, 2, "#ffffff"); ctx.globalAlpha = 1; } }
+  weaponTipTrack(P, BASE, ctx.getTransform(), tipX, tipY, hx, hy);
   ctx.restore();
   // pontos do mundo (a ponta da arma) para brilhos e partículas
   const ca = Math.cos(0), wx = hx + (P.flip ? -tipX : tipX) * K, wy = hy + tipY * K * .9;

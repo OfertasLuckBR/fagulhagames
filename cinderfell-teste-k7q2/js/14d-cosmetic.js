@@ -84,14 +84,16 @@ function renderLook(){
   const tabs = LOOK_SLOTS.map(s => `<button data-act="lkslot" data-s="${s}" class="${lookSlotSel === s ? "on" : ""}">${SLOT_NAMES[s]}</button>`).join("");
   const outfits = Object.keys(OUTFITS).filter(id => cosOwned("outfit:" + id));
   openPanel("look", `<div class="pbox" style="max-width:560px"><div class="phead"><span>🎨 Aparência</span><button class="xbtn" data-act="lkback">✕</button></div>
-    <div class="charrow"><img src="${SPR.hero.img.toDataURL()}" style="width:64px;height:80px"><div class="muted small" style="flex:1">Escolha como cada peça aparece no herói. Os atributos continuam os do equipamento que você está usando. Peças que você já vestiu ficam guardadas aqui.</div></div>
+    <div class="charrow"><img src="${SPR.hero.img.toDataURL()}" style="width:64px;height:80px"><div class="muted small" style="flex:1">Escolha como cada peça aparece no herói. Os atributos continuam os do equipamento que você está usando. Peças que você já vestiu ficam guardadas aqui.
+      <div class="sexsel" style="margin-top:6px;display:inline-flex"><button data-act="lksex" data-sex="m" class="${heroSex() === "m" ? "on" : ""}">♂ Homem</button><button data-act="lksex" data-sex="f" class="${heroSex() === "f" ? "on" : ""}">♀ Mulher</button></div></div></div>
     ${outfits.length ? `<div class="sec">Visuais completos</div><div class="lkgrid">${outfits.map(id => `<button class="btn alt mini" data-act="lkall" data-k="outfit:${id}">${OUTFITS[id].ic} ${OUTFITS[id].n}</button>`).join("")}<button class="btn alt mini" data-act="lkall" data-k="">🛡️ Tudo do equipamento</button></div>` : `<div class="muted small">Visuais completos: Loja VIP 👑 (aba Visual) ou barraca das épocas especiais.</div>`}
     <div class="tabs">${tabs}</div>
     <div class="lklist">${opts.map(([k, n, ic]) => `<button class="lkopt ${(k || null) === cur ? "on" : ""}" data-act="lkset" data-k="${k || ""}"><span>${ic}</span>${esc(n)}</button>`).join("")}</div></div>`);
 }
 $("panel").addEventListener("click", ev => {
   const el = ev.target.closest("[data-act]"); if(!el) return; const a = el.dataset.act;
-  if(a === "lkslot"){ lookSlotSel = el.dataset.s; SFX.click(); renderLook(); }
+  if(a === "lksex"){ if(G.P.sex === el.dataset.sex || (!G.P.sex && el.dataset.sex === "m")) return; G.P.sex = el.dataset.sex; refreshHeroSprite(); SFX.item(); burst(G.P.x, G.P.y - 6, 14, "#ffe066", 50); save(); renderLook(); }
+  else if(a === "lkslot"){ lookSlotSel = el.dataset.s; SFX.click(); renderLook(); }
   else if(a === "lkset"){ lookData().look[lookSlotSel] = el.dataset.k || null; refreshHeroSprite(); SFX.click(); save(); renderLook(); }
   else if(a === "lkall"){ lookAll(el.dataset.k || null); refreshHeroSprite(); SFX.item(); save(); renderLook(); }
   else if(a === "lkback"){ SFX.click(); bagTab = "eq"; openBag(); }

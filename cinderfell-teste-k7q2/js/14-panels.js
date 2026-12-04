@@ -15,7 +15,7 @@ function statLine(id){
 function eqHeader(it){
   const D = itemDef(it), R = RAR[it.r], U = it.uq ? UNIQ[it.uq] : null;
   const cls = D.cls ? ` · ${CLASSES[D.cls].nome}` : "";
-  const bad = !classCanUse(it) ? ` · <span class="down">Não serve para ${CLASSES[G.P.cls].nome}</span>` : "";
+  const bad = !classCanUse(it) ? ` · <span class="down">Não serve para ${clsName(G.P.cls, G.P.sex)}</span>` : "";
   return `<h4 style="color:${R.col}">${R.sym} ${itemName(it)}</h4><div class="muted small">${R.n} · Nível ${it.l} · ${SLOT_NAMES[D.slot]}${cls}${U && U.cursed ? ' · <span class="down">Amaldiçoado</span>' : ""}${bad}</div>`;
 }
 function compareTarget(it){
@@ -48,7 +48,7 @@ function renderBag(){
     let det = `<div class="muted">Toque num espaço para ver o item equipado.</div>`;
     if(bagSel && bagSel.slot){ const it = G.eq[bagSel.slot];
       det = it ? `${eqHeader(it)}<div class="lines">${itemLines(it).join("<br>")}</div>${bagSel.slot !== "mochila" ? `<button class="btn alt" data-act="unequip" data-k="${bagSel.slot}">Desequipar</button>` : `<div class="muted small">Para trocar de mochila, equipe outra pela aba Itens.</div>`}` : `<div class="muted">Nada equipado em ${SLOT_NAMES[bagSel.slot]}.</div>`; }
-    body = `<div class="charrow"><img src="${(SPR.hero || SPR[C.spr]).img.toDataURL()}"><div style="flex:1"><b>${esc(P.name)}</b> — ${C.nome} nível ${P.lvl}
+    body = `<div class="charrow"><img src="${(SPR.hero || SPR[C.spr]).img.toDataURL()}"><div style="flex:1"><b>${esc(P.name)}</b> — ${clsName(P.cls, P.sex)} nível ${P.lvl}
       <div class="sgrid"><span>❤️ ${Math.ceil(P.hp)}/${s.maxHp}</span><span>💧 ${Math.floor(P.mp)}/${s.maxMp}</span><span>💰 ${P.gold}</span><span>⚔️ Ataque ${s.atk}</span><span>🛡️ Defesa ${s.def}</span><span>🎯 Crítico ${s.crit}%</span></div></div></div>
       <div class="eqgrid">${EQ_SLOTS.map(slotBtn).join("")}<button class="eqslot" data-act="lookopen"><span class="ph" style="opacity:.9">🎨</span><span class="lb">Aparência</span></button></div><div class="detail">${det}</div>`;
   } else if(bagTab === "inv"){

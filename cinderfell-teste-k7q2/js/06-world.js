@@ -75,6 +75,6 @@ function changeArea(to, sx, sy){
 function burst(x, y, n, col, spd = 70){ if(SET.eco) n = Math.ceil(n / 2); for(let i = 0; i < n; i++){ const a = Math.random() * 6.283, s = Math.random() * spd; G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(.3, .7), max: .7, col, sz: rand(1, 2.5) }); } }
 function floatText(x, y, txt, col, big){ G.texts.push({ x, y, txt: String(txt), col, life: .9, big: !!big }); }
 let toastTimer = 0;
-function toast(msg){ const t = $("toast"); t.classList.toggle("bot", G.mode === "panel" || G.mode === "settings"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 2400); }
+function toast(msg){ if(typeof femTxt === "function") msg = femTxt(msg); const t = $("toast"); t.classList.toggle("bot", G.mode === "panel" || G.mode === "settings"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 2400); }
 let areaTimer = 0;
 function showAreaName(n){ const a = $("areaName"); a.textContent = n; a.style.opacity = 1; clearTimeout(areaTimer); areaTimer = setTimeout(() => a.style.opacity = 0, 2200); }

@@ -2,7 +2,16 @@
 /* =========================================================
    DIÁLOGOS E HISTÓRIA
    ========================================================= */
-const fmt = s => s.replace(/\{nome\}/g, G.P ? G.P.name : "herói");
+/* Heroína: as falas que se dirigem a quem joga mudam de gênero (v0.29) */
+const FEM_TXT = [
+  ["quando estiver pronto", "quando estiver pronta"], ["Quando estiver pronto", "Quando estiver pronta"], ["Você está pronto", "Você está pronta"],
+  ["como um herói de verdade", "como uma heroína de verdade"], ["desconto de herói", "desconto de heroína"], ["salvo por um herói", "salvo por uma heroína"],
+  ["Bem-vindo à", "Bem-vinda à"], ["Bem-vindo ao", "Bem-vinda ao"], ["Bem-vindo de volta", "Bem-vinda de volta"], ["Vá preparado", "Vá preparada"], ["se ficar ferido", "se ficar ferida"],
+  ["E o garoto de Pedraverde... tragam-me o medalhão. Ele não faz ideia", "E a garota de Pedraverde... tragam-me o medalhão. Ela não faz ideia"],
+  ["Você foi derrotado", "Você foi derrotada"], ["Você está cansado", "Você está cansada"]
+];
+const femTxt = s => { if(!G.P || G.P.sex !== "f" || !s) return s; for(const [a, b] of FEM_TXT) if(s.includes(a)) s = s.split(a).join(b); return s; };
+const fmt = s => femTxt(s.replace(/\{nome\}/g, G.P ? G.P.name : "herói"));
 let DLG = null;
 function say(lines, onEnd){
   G.mode = "dialog"; DLG = { lines, i: 0, onEnd, shown: 0, full: "", last: -1 };

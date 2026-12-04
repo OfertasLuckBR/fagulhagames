@@ -97,10 +97,12 @@ function heroPose(P){
   const face = P.flip ? -1 : 1;
   // ataque com o corpo
   if(P.atkAnim > 0){
-    const k = Math.sin((1 - P.atkAnim / .18) * Math.PI);
-    if(P.cls === "guerreiro"){ o.dx += face * k * 1.8; o.rot += face * k * .16; }
-    else if(P.cls === "arqueiro"){ o.dx -= face * k * .8; o.rot -= face * k * .08; }
-    else { o.dy -= k * 1.4; o.sy *= 1 + k * .05; }
+    // antecipação (recua), golpe rápido (avança e estica) e volta: o corpo inteiro participa
+    const u = 1 - P.atkAnim / .18, k = u < .2 ? -u / .2 * .55 : u < .5 ? -.55 + (u - .2) / .3 * 1.55 : 1 - (u - .5) / .5, kp = Math.max(0, k);
+    const fin = P.atkStep === 2 ? 1.35 : 1;
+    if(P.cls === "guerreiro"){ o.dx += face * k * 2.6 * fin; o.rot += face * k * .22 * fin; o.sx *= 1 + kp * .12; o.sy *= 1 - kp * .09 + Math.max(0, -k) * .06; }
+    else if(P.cls === "arqueiro"){ o.dx -= face * kp * 1.4; o.rot -= face * k * .1; o.sy *= 1 - kp * .05; }
+    else { o.dy -= kp * 1.8; o.dx += face * k * .8; o.sy *= 1 + kp * .07; o.sx *= 1 - kp * .04; }
   }
   // pose de habilidade
   if(P.castT > 0){

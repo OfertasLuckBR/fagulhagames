@@ -2,7 +2,7 @@
 /* =========================================================
    CONFIGURAÇÕES, PAUSA E AJUDA
    ========================================================= */
-const VERSION = "0.28.0";
+const VERSION = "0.29.0";
 const SET_DEF = { music: 70, sfx: 80, vib: true, btn: "M", hand: "destro", eco: false, dmg: true, ui: "auto", gfx: "hd", zoom: "normal", diff: "normal" };
 const SET = Object.assign({}, SET_DEF, store.get("eldoria_settings", {}));
 // migra o "mudo" da versão antiga
@@ -121,7 +121,7 @@ function openHelp(){
       <p><b>Zarek, o Mercador Viajante:</b> aparece um dia sim, um dia não, das 10h às 22h, cada vez num lugar. Vende por ouro equipamentos bons e, com pouca chance, algo raro (lendário, único, peça de conjunto ou Ovo de Dragão).</p>
       <p><b>Desafio do Dia:</b> na Torre dos Desafios, 5 andares com tema e modificador do dia e monstros do seu nível. O prêmio vem uma vez por dia. No mesmo painel fica o <b>Ranking</b> (precisa da Conta na nuvem).</p>
       <p><b>Passe da Temporada</b> (🏆 → Temporada): temporadas de 6 semanas, 30 níveis. Ganhe pontos entrando no dia, derrotando monstros e chefes e cumprindo as missões da semana. A trilha grátis é para todos; a Trilha de Ouro traz Brasas e visuais.</p>
-      <p><b>🎨 Aparência</b> (Mochila → Equip.): escolha o visual de cada peça entre as que você já usou e os visuais completos que tem. Só muda o visual, nunca a força.</p>
+      <p><b>🎨 Aparência</b> (Mochila → Equip.): escolha o visual de cada peça entre as que você já usou e os visuais completos que tem. Só muda o visual, nunca a força. Ali também dá para trocar entre ♂ homem e ♀ mulher.</p>
       <p><b>Tipos de arma:</b> guerreiro usa espada (equilibrada), machado (lento, forte e largo) ou lança (alcance enorme em linha); arqueiro usa arco ou besta (lenta, forte e atravessa); mago usa cajado, varinha (rápida e fraca) ou orbe (explode em área). <b>Mão secundária:</b> escudo (bloqueia 70% de um golpe), aljava (chance de flecha extra) ou grimório (mais mana e mana por segundo). Os equipamentos agora vão até o nível 30.</p>
 
       <h4>💡 Dicas</h4>

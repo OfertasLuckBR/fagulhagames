@@ -11,7 +11,7 @@ function updateHUD(dt){
   document.body.classList.toggle("pc", PC);
   if(!show) return;
   const P = G.P, s = stats(), C = CLASSES[P.cls];
-  $("hName").textContent = `${P.name} · ${C.nome} Nv ${P.lvl}`;
+  $("hName").textContent = `${P.name} · ${clsName(P.cls, P.sex)} Nv ${P.lvl}`;
   $("hpFill").style.width = (P.hp / s.maxHp * 100) + "%"; $("hpTxt").textContent = `${Math.ceil(P.hp)}/${s.maxHp}`;
   $("mpFill").style.width = (P.mp / s.maxMp * 100) + "%"; $("mpTxt").textContent = `${Math.floor(P.mp)}/${s.maxMp}`;
   $("xpFill").style.width = (P.xp / xpNeed(P.lvl) * 100) + "%";

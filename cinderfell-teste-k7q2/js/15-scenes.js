@@ -62,7 +62,7 @@ function sBirds(S, dt, col){
   for(const b of S.birds){ b.x += b.v * dt; const f = Math.sin(S.t * 9 + b.p) * b.s * .6; ctx.beginPath(); ctx.moveTo(b.x - b.s, b.y - f); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x + b.s, b.y - f); ctx.stroke(); }
   S.birds = S.birds.filter(b => b.x < W + 30);
 }
-const heroSpr = () => G.P ? (SPR.hero ? "hero" : CLASSES[G.P.cls].spr) : "warrior";
+const heroSpr = () => G.P ? (SPR.hero ? "hero" : clsSpr(G.P.cls, G.P.sex)) : "warrior";
 const heroScale = () => Math.max(3, Math.round(Math.min(W, H) / 105));
 
 const SCENES = {

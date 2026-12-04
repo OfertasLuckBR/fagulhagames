@@ -38,8 +38,8 @@ function slotScreen(){
     const m = slotMeta(i);
     if(!m) return `<div class="slot-card empty"><h3>Espaço ${i + 1}</h3><div class="slot-img">＋</div><p class="muted">Vazio</p><button class="btn" data-act="snew" data-i="${i}">✦ Novo herói</button></div>`;
     const C = CLASSES[m.cls];
-    return `<div class="slot-card"><h3>Espaço ${i + 1}</h3><img class="slot-img" src="${SPR[C.spr].img.toDataURL()}">
-      <b>${m.name}</b><div>${C.icon} ${C.nome} · Nível ${m.lvl}</div>
+    return `<div class="slot-card"><h3>Espaço ${i + 1}</h3><img class="slot-img" src="${SPR[clsSpr(m.cls, m.sex)].img.toDataURL()}">
+      <b>${m.name}</b><div>${C.icon} ${clsName(m.cls, m.sex)} · Nível ${m.lvl}</div>
       <div class="muted">📍 ${m.area}${m.stage >= 5 ? " · ✅ Cap. 1" : ""}<br>⏱ ${fmtPlay(m.play)} · 💾 ${fmtDate(m.t)}</div>
       <div class="sbtns"><button class="btn" data-act="sload" data-i="${i}">▶ Jogar</button><button class="btn alt" data-act="sexp" data-i="${i}" title="Código de transferência">📤</button><button class="btn alt" data-act="sdel" data-i="${i}" title="Apagar">🗑️</button></div></div>`;
   };
@@ -55,7 +55,7 @@ function slotScreen(){
     else if(act === "simp") importScreen();
     else if(act === "sdel"){
       const m = slotMeta(i);
-      showScreen(`<div class="cut"><p>Apagar <b>${m.name}</b> (${CLASSES[m.cls].nome} nível ${m.lvl}) do Espaço ${i + 1}?<br><span class="muted">Isso não pode ser desfeito. Se quiser guardar, copie o código de transferência antes.</span></p></div>
+      showScreen(`<div class="cut"><p>Apagar <b>${m.name}</b> (${clsName(m.cls, m.sex)} nível ${m.lvl}) do Espaço ${i + 1}?<br><span class="muted">Isso não pode ser desfeito. Se quiser guardar, copie o código de transferência antes.</span></p></div>
         <div class="row-btns"><button class="btn danger" data-act="yes">🗑️ Apagar</button><button class="btn alt" data-act="no">Cancelar</button></div>`,
         e2 => { const b = e2.target.closest("[data-act]"); if(!b) return; SFX.click(); if(b.dataset.act === "yes"){ deleteSlot(i); toast("Herói apagado."); } slotScreen(); }, "scene dimbg nobars");
     }
@@ -88,7 +88,7 @@ function importScreen(){
       const s = parseCode($("codeBox").value);
       if(!s){ SFX.deny(); $("impRes").innerHTML = `<p class="down">Código inválido ou incompleto. Confira se copiou tudo, do ELD1- até o final.</p>`; return; }
       const C = CLASSES[s.P.cls];
-      $("impRes").innerHTML = `<p>Herói encontrado: <b>${s.P.name}</b> · ${C.nome} nível ${s.P.lvl}. Salvar em qual espaço?</p><div class="row-btns">${[0, 1, 2].map(i => { const m = slotMeta(i); return `<button class="btn ${m ? "alt" : ""}" data-act="put" data-i="${i}">Espaço ${i + 1}${m ? ` <small>(substitui ${m.name})</small>` : " (vazio)"}</button>`; }).join("")}</div>`;
+      $("impRes").innerHTML = `<p>Herói encontrado: <b>${s.P.name}</b> · ${clsName(s.P.cls, s.P.sex)} nível ${s.P.lvl}. Salvar em qual espaço?</p><div class="row-btns">${[0, 1, 2].map(i => { const m = slotMeta(i); return `<button class="btn ${m ? "alt" : ""}" data-act="put" data-i="${i}">Espaço ${i + 1}${m ? ` <small>(substitui ${m.name})</small>` : " (vazio)"}</button>`; }).join("")}</div>`;
       $("impRes").dataset.code = $("codeBox").value;
       return;
     }
@@ -136,20 +136,27 @@ function intro(){
 function classScreen(){
   G.mode = "class"; let sel = null;
   if(!G.scene || G.scene.k !== "title") G.scene = mkScene("title");
-  const card = k => { const C = CLASSES[k]; return `<div class="card" data-cls="${k}"><img src="${SPR[C.spr].img.toDataURL()}"><h3>${C.icon} ${C.nome}</h3><p>${C.desc}</p>
+  let sex = "m";
+  const card = k => { const C = CLASSES[k]; return `<div class="card" data-cls="${k}"><img src="${SPR[clsSpr(k, sex)].img.toDataURL()}"><h3>${C.icon} <span class="cn">${clsName(k, sex)}</span></h3><p>${C.desc}</p>
     <div class="st"><span>❤️ ${C.hp}</span><span>💧 ${C.mp}</span><span>⚔️ ${C.atk}</span><span>🛡️ ${C.def}</span></div><div class="sk">✨ ${C.skill}</div></div>`; };
-  showScreen(`<h2 style="margin:0;color:#ffe9b0;text-shadow:0 2px 4px #000">Escolha sua classe</h2><div class="cards">${Object.keys(CLASSES).map(card).join("")}</div>
-    <input id="heroName" maxlength="12" value="Aren" placeholder="Nome do herói"><br>
+  showScreen(`<h2 style="margin:0;color:#ffe9b0;text-shadow:0 2px 4px #000">Escolha sua classe e se é homem ou mulher</h2><div class="cards">${Object.keys(CLASSES).map(card).join("")}</div>
+    <div class="namerow"><div class="sexsel"><button data-sex="m" class="on">♂ Homem</button><button data-sex="f">♀ Mulher</button></div><input id="heroName" maxlength="12" value="Aren" placeholder="Nome do herói"></div>
     <button class="btn" id="startBtn" disabled style="padding:12px 26px;font-size:17px">Começar aventura</button>`, null, "scene dimbg nobars");
   scr.onclick = ev => {
+    const sb = ev.target.closest("[data-sex]");
+    if(sb){ sex = sb.dataset.sex; SFX.click();
+      scr.querySelectorAll("[data-sex]").forEach(b => b.classList.toggle("on", b === sb));
+      scr.querySelectorAll(".card").forEach(c => { c.querySelector("img").src = SPR[clsSpr(c.dataset.cls, sex)].img.toDataURL(); c.querySelector(".cn").textContent = clsName(c.dataset.cls, sex); });
+      const nm = $("heroName"); if(nm.value === "Aren" || nm.value === "Ayla") nm.value = sex === "f" ? "Ayla" : "Aren";
+      nm.placeholder = sex === "f" ? "Nome da heroína" : "Nome do herói"; return; }
     const c = ev.target.closest(".card");
     if(c){ sel = c.dataset.cls; scr.querySelectorAll(".card").forEach(x => x.classList.toggle("sel", x === c)); $("startBtn").disabled = false; SFX.click(); tone(300 + Object.keys(CLASSES).indexOf(sel) * 100, .2, "triangle", .06, 200, 0, .4); return; }
-    if(ev.target.id === "startBtn" && sel){ const name = cleanName($("heroName").value); SFX.click(); newGame(sel, name); }
+    if(ev.target.id === "startBtn" && sel){ const name = cleanName($("heroName").value); SFX.click(); newGame(sel, name, sex); }
   };
   $("heroName").addEventListener("keydown", e => e.stopPropagation());
 }
-function newGame(cls, name){
-  G.P = newPlayer(cls, cleanName(name)); G.timers = []; G.boss = null; G.tw = null; G.playTime = 0;
+function newGame(cls, name, sex){
+  G.P = newPlayer(cls, cleanName(name)); G.P.sex = sex === "f" ? "f" : "m"; G.timers = []; G.boss = null; G.tw = null; G.playTime = 0;
   G.inv = []; G.eq = starterGear(cls); G.shop = null; G.pets = []; G.petActive = -1; G.pet = null; refreshHeroSprite(); ensureSkills(G.P);
   G.story = { stage: 0, slimes: 0, chests: {}, bossDead: false, frag: {} };
   const s = stats(); G.P.hp = s.maxHp; G.P.mp = s.maxMp;
@@ -164,6 +171,6 @@ function playerDie(){
   if(twOnDeath()) return;
   G.mode = "dead"; const lost = Math.floor(G.P.gold * .2); G.P.gold -= lost;
   SFX.hurt(); tone(200, .8, "sawtooth", .08, -150, .2); vibrate(250); music.play(null);
-  setTimeout(() => showScreen(`<div class="cut"><h1 style="color:#ff6b6b">Você foi derrotado...</h1><p>Você acorda na vila, cuidado pela Curandeira Lia.<br>Perdeu ${lost} de ouro.</p></div><div class="menu"><button class="btn" data-act="wake">Levantar</button></div>`,
+  setTimeout(() => showScreen(`<div class="cut"><h1 style="color:#ff6b6b">Você foi ${heroSex() === "f" ? "derrotada" : "derrotado"}...</h1><p>Você acorda na vila, cuidado pela Curandeira Lia.<br>Perdeu ${lost} de ouro.</p></div><div class="menu"><button class="btn" data-act="wake">Levantar</button></div>`,
     ev => { if(!ev.target.closest("[data-act]")) return; SFX.click(); const s = stats(); G.P.hp = s.maxHp; G.P.mp = s.maxMp; gourdRefill(true); G.P.focus = 0; enterPlay(); loadArea("vila", 8.5 * TS, 19.6 * TS); }), 700);
 }

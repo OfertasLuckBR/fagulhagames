@@ -101,7 +101,7 @@ function readSlot(i){
 }
 function snapshot(){
   const P = G.P;
-  return { v: 3, t: Date.now(), play: Math.floor(G.playTime), P: { cls: P.cls, name: P.name, lvl: P.lvl, xp: P.xp, hp: P.hp, mp: P.mp, gold: P.gold, attr: P.attr, pts: P.pts, skills: P.skills, bar: P.bar }, inv: G.inv, eq: G.eq, story: G.story, shop: G.shop || null, pets: G.pets || [], petActive: G.petActive, area: G.area.id, x: P.x, y: P.y };
+  return { v: 3, t: Date.now(), play: Math.floor(G.playTime), P: { cls: P.cls, name: P.name, lvl: P.lvl, xp: P.xp, hp: P.hp, mp: P.mp, gold: P.gold, attr: P.attr, pts: P.pts, skills: P.skills, bar: P.bar, sex: P.sex === "f" ? "f" : "m" }, inv: G.inv, eq: G.eq, story: G.story, shop: G.shop || null, pets: G.pets || [], petActive: G.petActive, area: G.area.id, x: P.x, y: P.y };
 }
 function save(manual){
   if(!G.P || !G.area) return false;
@@ -121,7 +121,7 @@ function lastSlot(){ const l = store.get("eldoria_last_slot", 0); if(readSlot(l)
 function deleteSlot(i){ try{ localStorage.removeItem(slotKey(i)); localStorage.removeItem(slotKey(i) + "_bak"); }catch(e){} }
 function slotMeta(i){
   const r = readSlot(i); if(!r) return null; const s = r.data;
-  return { name: cleanName(s.P.name), cls: s.P.cls, lvl: s.P.lvl, area: (AREAS && AREAS[s.area] ? AREAS[s.area].name : ""), stage: s.story.stage, t: s.t || 0, play: s.play || 0 };
+  return { name: cleanName(s.P.name), cls: s.P.cls, sex: s.P.sex === "f" ? "f" : "m", lvl: s.P.lvl, area: (AREAS && AREAS[s.area] ? AREAS[s.area].name : ""), stage: s.story.stage, t: s.t || 0, play: s.play || 0 };
 }
 function loadGame(i = G.slot){
   const r = readSlot(i); if(!r) return false;
